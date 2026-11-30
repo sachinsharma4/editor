@@ -3,16 +3,16 @@
 name: 'TexMark Studio HTML, LaTeX & Markdown Editor',
 short_name: 'TexMark',
 description: 'Offline-first PWA editor for Markdown, LaTeX, and HTML with live preview and File System Access.',
-start_url: baseHref,
-scope: new URL('./', baseHref).href,
+start_url: './index.html,
+scope: './',
 display: 'standalone',
 orientation: 'any',
 background_color: '#F8FAFC',
 theme_color: '#4F46E5',
 
 icons: [
-{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+{ src: './icon_192', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+{ src: './icon_512', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
 ]
   
 file_handlers: [
