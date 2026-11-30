@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8FAFC" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Mobile-first offline PWA editor for HTML, LaTeX, and Markdown with live preview, File System Access API, IndexedDB vault, and Web Share Target." />
+  <title>TexMark Studio — HTML, LaTeX & Markdown PWA</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Marked.js (Markdown Parser) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- DOMPurify (XSS Sanitizer for Markdown & LaTeX HTML) -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.11/dist/purify.min.js"></script>
+
+  <!-- KaTeX (LaTeX Math Rendering) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       THEME DESIGN TOKENS: DAY, NIGHT, EYE COMFORT (SEPIA)
+       ===================================================================== */
+    :root,
+    [data-theme="day"] {
+      --bg-app: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F1F5F9;
+      --bg-gutter: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --accent: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-text: #FFFFFF;
+      --success: #059669;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+      --preview-bg: #FFFFFF;
+      --code-bg: #F1F5F9;
+      --blockquote-bg: #F8FAFC;
+    }
+
+    [data-theme="night"] {
+      --bg-app: #0B0F19;
+      --bg-surface: #131A2A;
+      --bg-elevated: #1B2438;
+      --bg-gutter: #0F1523;
+      --text-primary: #E2E8F0;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border-subtle: #1E293B;
+      --border-strong: #334155;
+      --accent: #6366F1;
+      --accent-hover: #818CF8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #FFFFFF;
+      --success: #34D399;
+      --warning: #FBBF24;
+      --danger: #F87171;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 30px -5px rgba(0, 0, 0, 0.6);
+      --preview-bg: #131A2A;
+      --code-bg: #1B2438;
+      --blockquote-bg: #0F1523;
+    }
+
+    [data-theme="sepia"] {
+      --bg-app: #F4ECD8;
+      --bg-surface: #FAF4E6;
+      --bg-elevated: #EDE2C8;
+      --bg-gutter: #EFE5CE;
+      --text-primary: #3D3226;
+      --text-secondary: #6B5B45;
+      --text-muted: #9C8A70;
+      --border-subtle: #DFD2B5;
+      --border-strong: #C9B997;
+      --accent: #B45309;
+      --accent-hover: #92400E;
+      --accent-soft: rgba(180, 83, 9, 0.12);
+      --accent-text: #FFFBEB;
+      --success: #2F6F4E;
+      --warning: #B45309;
+      --danger: #B91C1C;
+      --shadow-sm: 0 1px 2px rgba(61, 50, 38, 0.06);
+      --shadow-lg: 0 10px 25px -5px rgba(61, 50, 38, 0.16);
+      --preview-bg: #FAF4E6;
+      --code-bg: #EDE2C8;
+      --blockquote-bg: #F4ECD8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Dynamic Viewport Height for Mobile Keyboards */
+    .app-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .theme-surface { background-color: var(--bg-surface); }
+    .theme-elevated { background-color: var(--bg-elevated); }
+    .theme-app { background-color: var(--bg-app); }
+    .theme-border { border-color: var(--border-subtle); }
+    .theme-border-strong { border-color: var(--border-strong); }
+    .theme-text { color: var(--text-primary); }
+    .theme-text-secondary { color: var(--text-secondary); }
+    .theme-text-muted { color: var(--text-muted); }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .pill-active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-inactive {
+      color: var(--text-secondary);
+    }
+    .pill-inactive:hover {
+      background-color: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    /* Editor & Synchronized Gutter */
+    .editor-container {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background-color: var(--bg-surface);
+    }
+
+    .line-gutter {
+      width: 3rem;
+      padding: 1rem 0.5rem 1rem 0.25rem;
+      background-color: var(--bg-gutter);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      border-right: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 1rem;
+      border: none;
+      outline: none;
+      resize: none;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-y: auto;
+      caret-color: var(--accent);
+    }
+
+    .code-textarea.wrap-lines {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-x: hidden;
+    }
+
+    /* Horizontal Scrollbars hidden cleanly for snippet bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Rendered Markdown & LaTeX Typography */
+    .prose-render {
+      background-color: var(--preview-bg);
+      color: var(--text-primary);
+      line-height: 1.75;
+      font-size: 1rem;
+      word-wrap: break-word;
+    }
+    .prose-render h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin: 0 0 1rem 0;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-subtle);
+      line-height: 1.25;
+    }
+    .prose-render h2 {
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 1.6rem 0 0.75rem 0;
+      line-height: 1.3;
+    }
+    .prose-render h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 1.3rem 0 0.5rem 0;
+    }
+    .prose-render p {
+      margin: 0 0 1rem 0;
+    }
+    .prose-render a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .prose-render ul, .prose-render ol {
+      margin: 0 0 1rem 1.5rem;
+      padding: 0;
+    }
+    .prose-render ul { list-style-type: disc; }
+    .prose-render ol { list-style-type: decimal; }
+    .prose-render li { margin-bottom: 0.35rem; }
+    .prose-render blockquote {
+      margin: 1rem 0;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid var(--accent);
+      background-color: var(--blockquote-bg);
+      border-radius: 0 0.5rem 0.5rem 0;
+      color: var(--text-secondary);
+    }
+    .prose-render code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875em;
+      background-color: var(--code-bg);
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.35rem;
+    }
+    .prose-render pre {
+      background-color: var(--code-bg);
+      padding: 1rem;
+      border-radius: 0.75rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      border: 1px solid var(--border-subtle);
+    }
+    .prose-render pre code {
+      background: transparent;
+      padding: 0;
+    }
+    .prose-render table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+    .prose-render th, .prose-render td {
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+    .prose-render th {
+      background-color: var(--bg-elevated);
+      font-weight: 600;
+    }
+    .prose-render hr {
+      border: 0;
+      border-top: 1px solid var(--border-subtle);
+      margin: 1.5rem 0;
+    }
+    .prose-render .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.5rem 0;
+    }
+
+    /* LaTeX Document Header Styling */
+    .latex-doc-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .latex-doc-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .latex-doc-author {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+    .latex-doc-date {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .latex-env-box {
+      margin: 1rem 0;
+      padding: 0.85rem 1rem;
+      border-radius: 0.65rem;
+      background-color: var(--bg-elevated);
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Drawer & Modal Transitions */
+    .drawer-backdrop {
+      transition: opacity 0.22s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body data-theme="day">
+  <div class="app-shell">
+    <!-- ===================================================================
+         TOP NAVIGATION BAR (MOBILE-FIRST)
+         =================================================================== -->
+    <header class="theme-surface theme-border border-b px-2.5 py-2 flex items-center justify-between gap-2 z-20 shrink-0">
+      <!-- Left: File Drawer Toggle + Editable Filename -->
+      <div class="flex items-center gap-1.5 min-w-0 flex-1">
+        <button
+          id="btn-open-drawer"
+          type="button"
+          aria-label="Open Workspace Drawer"
+          class="p-2.5 rounded-xl pill-inactive transition flex items-center justify-center shrink-0"
+          title="Workspace & Files"
+        >
+          <i data-lucide="folder-open" class="w-5 h-5"></i>
+        </button>
+
+        <div class="flex items-center gap-1.5 min-w-0 flex-1 theme-elevated px-2.5 py-1.5 rounded-xl border theme-border">
+          <i id="active-file-icon" data-lucide="file-text" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <input
+            id="input-filename"
+            type="text"
+            value="welcome.md"
+            aria-label="Document Filename"
+            class="bg-transparent theme-text font-medium text-sm w-full min-w-0 focus:outline-none truncate"
+          />
+          <span
+            id="save-status-badge"
+            class="text-[11px] font-medium px-1.5 py-0.5 rounded-md shrink-0 flex items-center gap-1"
+            style="color: var(--success); background-color: var(--accent-soft);"
+            title="Auto-saved to IndexedDB"
+          >
+            <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+            <span class="hidden sm:inline">Saved</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: PWA Install (when eligible), Theme Cycle, Share, PWA Status -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button
+          id="btn-install-pwa"
+          type="button"
+          class="hidden px-2.5 py-2 rounded-xl btn-accent text-xs font-semibold items-center gap-1.5 shadow-sm transition"
+          title="Install App"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <button
+          id="btn-theme-cycle"
+          type="button"
+          aria-label="Switch Theme"
+          class="p-2.5 rounded-xl pill-inactive transition flex items-center gap-1.5"
+          title="Theme: Day / Night / Eye Comfort"
+        >
+          <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
+          <span id="theme-label" class="hidden md:inline text-xs font-medium">Day</span>
+        </button>
+
+        <button
+          id="btn-share-doc"
+          type="button"
+          aria-label="Share Document"
+          class="p-2.5 rounded-xl pill-inactive transition flex items-center justify-center"
+          title="Share File or Text"
+        >
+          <i data-lucide="share-2" class="w-5 h-5"></i>
+        </button>
+
+        <button
+          id="btn-pwa-info"
+          type="button"
+          aria-label="PWA Diagnostics & Storage"
+          class="p-2.5 rounded-xl pill-inactive transition flex items-center justify-center"
+          title="PWA Status & Diagnostics"
+        >
+          <i data-lucide="info" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         SUB-HEADER: LANGUAGE MODE PILLS & VIEW SEGMENTED CONTROL
+         =================================================================== -->
+    <div class="theme-surface theme-border border-b px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-10 shrink-0">
+      <!-- Language Selector Pills -->
+      <div class="flex items-center gap-1 theme-elevated p-1 rounded-xl border theme-border" role="tablist" aria-label="Document Format">
+        <button
+          type="button"
+          data-lang="markdown"
+          class="lang-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 pill-active"
+        >
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>MD</span>
+        </button>
+        <button
+          type="button"
+          data-lang="latex"
+          class="lang-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 pill-inactive"
+        >
+          <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
+          <span>LaTeX</span>
+        </button>
+        <button
+          type="button"
+          data-lang="html"
+          class="lang-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 pill-inactive"
+        >
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          <span>HTML</span>
+        </button>
+      </div>
+
+      <!-- View Switcher: Editor / Preview / Split (Tablet & Desktop) -->
+      <div class="flex items-center gap-1 theme-elevated p-1 rounded-xl border theme-border" role="tablist" aria-label="Editor View">
+        <button
+          type="button"
+          data-view="editor"
+          class="view-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 pill-active"
+        >
+          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+          <span>Editor</span>
+        </button>
+        <button
+          type="button"
+          data-view="preview"
+          class="view-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 pill-inactive"
+        >
+          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          <span>Preview</span>
+        </button>
+        <button
+          type="button"
+          data-view="split"
+          class="view-pill hidden md:flex px-3 py-1.5 rounded-lg text-xs font-semibold transition items-center gap-1.5 pill-inactive"
+        >
+          <i data-lucide="columns" class="w-3.5 h-3.5"></i>
+          <span>Split</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MAIN WORKSPACE AREA (EDITOR PANE + LIVE PREVIEW PANE)
+         =================================================================== -->
+    <main id="workspace-main" class="flex-1 flex min-h-0 overflow-hidden relative">
+      <!-- EDITOR PANE -->
+      <section id="pane-editor" class="flex-1 flex flex-col min-w-0 min-h-0 h-full">
+        <div class="editor-container">
+          <div id="line-gutter" class="line-gutter" aria-hidden="true">1</div>
+          <textarea
+            id="code-editor"
+            class="code-textarea wrap-lines"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            placeholder="Start typing Markdown, LaTeX, or HTML..."
+            aria-label="Code and Text Editor"
+          ></textarea>
+        </div>
+
+        <!-- Quick-Insert Snippet Toolbar (Thumb-friendly horizontal bar) -->
+        <div class="theme-elevated theme-border border-t px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <button
+            id="btn-toggle-wrap"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border shrink-0 flex items-center gap-1"
+            title="Toggle Word Wrap"
+          >
+            <i data-lucide="wrap-text" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Wrap</span>
+          </button>
+          <div class="h-4 w-px theme-border border-r shrink-0"></div>
+          <div id="snippet-bar" class="flex items-center gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- PREVIEW PANE -->
+      <section
+        id="pane-preview"
+        class="hidden flex-1 flex-col min-w-0 min-h-0 h-full theme-border md:border-l overflow-hidden"
+      >
+        <!-- Preview Sub-bar -->
+        <div class="theme-elevated theme-border border-b px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
+          <div class="flex items-center gap-1.5 font-medium theme-text-secondary">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+            <span id="preview-mode-label">Markdown + KaTeX Live Preview</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btn-refresh-preview"
+              type="button"
+              class="px-2 py-1 rounded-lg pill-inactive flex items-center gap-1 font-medium"
+              title="Force Re-render"
+            >
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Markdown & LaTeX Rendered Container -->
+        <div
+          id="rich-preview-output"
+          class="prose-render flex-1 overflow-y-auto p-4 sm:p-6 md:p-8"
+        ></div>
+
+        <!-- HTML Sandboxed Iframe Container -->
+        <iframe
+          id="html-preview-frame"
+          title="HTML Live Preview"
+          sandbox="allow-scripts allow-modals"
+          class="hidden flex-1 w-full h-full border-0 bg-white"
+        ></iframe>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         BOTTOM COMPACT STATUS & QUICK-FILE BAR
+         =================================================================== -->
+    <footer class="theme-surface theme-border border-t px-3 py-1.5 flex items-center justify-between text-xs theme-text-secondary shrink-0">
+      <div class="flex items-center gap-3 truncate">
+        <span id="stat-counts" class="font-mono">0 lines · 0 words · 0 chars</span>
+        <span id="disk-link-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md theme-elevated border theme-border text-[11px]">
+          <i data-lucide="hard-drive" class="w-3 h-3"></i>
+          <span id="disk-link-text">IndexedDB Vault</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btn-quick-open-disk"
+          type="button"
+          class="px-2.5 py-1 rounded-lg pill-inactive font-medium flex items-center gap-1"
+          title="Open File from Device (File System Access API)"
+        >
+          <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
+          <span>Open</span>
+        </button>
+        <button
+          id="btn-quick-save-disk"
+          type="button"
+          class="px-2.5 py-1 rounded-lg btn-accent font-medium flex items-center gap-1 shadow-sm"
+          title="Save File to Device"
+        >
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          <span>Save</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden Fallback File Input for Safari/Firefox Mobile -->
+  <input
+    id="fallback-file-input"
+    type="file"
+    accept=".md,.markdown,.tex,.latex,.html,.htm,.txt,text/plain,text/markdown,text/html,application/x-tex"
+    class="hidden"
+  />
+
+  <!-- =====================================================================
+       SLIDE-OUT FILE EXPLORER & DUAL-LAYER STORAGE DRAWER
+       ===================================================================== -->
+  <div id="drawer-overlay" class="fixed inset-0 z-40 hidden">
+    <div
+      id="drawer-backdrop"
+      class="drawer-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs opacity-0"
+    ></div>
+
+    <aside
+      id="drawer-panel"
+      class="drawer-panel fixed top-0 left-0 bottom-0 w-[86vw] max-w-sm theme-surface theme-border border-r flex flex-col -translate-x-full z-50"
+      aria-label="File Explorer Drawer"
+    >
+      <!-- Drawer Header -->
+      <div class="p-4 theme-border border-b flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl btn-accent flex items-center justify-center shadow-sm">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-sm leading-tight">TexMark Vault</h2>
+            <p class="text-[11px] theme-text-secondary">IndexedDB + Device File System</p>
+          </div>
+        </div>
+        <button
+          id="btn-close-drawer"
+          type="button"
+          class="p-2 rounded-xl pill-inactive"
+          aria-label="Close Drawer"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Primary File Actions -->
+      <div class="p-3 grid grid-cols-2 gap-2 theme-border border-b">
+        <button
+          id="btn-new-file"
+          type="button"
+          class="px-3 py-2.5 rounded-xl btn-accent text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm"
+        >
+          <i data-lucide="file-plus" class="w-4 h-4"></i>
+          <span>New File</span>
+        </button>
+        <button
+          id="btn-drawer-open-device"
+          type="button"
+          class="px-3 py-2.5 rounded-xl theme-elevated border theme-border text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90"
+        >
+          <i data-lucide="hard-drive-upload" class="w-4 h-4"></i>
+          <span>Open Device</span>
+        </button>
+        <button
+          id="btn-drawer-save-as"
+          type="button"
+          class="px-3 py-2 rounded-xl theme-elevated border theme-border text-xs font-medium flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Save As...</span>
+        </button>
+        <button
+          id="btn-load-templates"
+          type="button"
+          class="px-3 py-2 rounded-xl theme-elevated border theme-border text-xs font-medium flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Templates</span>
+        </button>
+      </div>
+
+      <!-- IndexedDB Workspace File List -->
+      <div class="px-4 pt-3 pb-1 flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Workspace Files</span>
+        <span id="workspace-file-count" class="text-[11px] font-mono theme-text-muted">0 files</span>
+      </div>
+
+      <div id="workspace-file-list" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <!-- Dynamically populated file items -->
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="p-3 theme-elevated theme-border border-t flex items-center justify-between text-xs">
+        <span id="fsa-support-indicator" class="flex items-center gap-1.5 theme-text-secondary">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+          <span>Checking FS API...</span>
+        </span>
+        <button
+          id="btn-drawer-pwa-modal"
+          type="button"
+          class="font-semibold underline"
+          style="color: var(--accent);"
+        >
+          PWA Info
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: PWA STATUS, SHARE TARGET & DIAGNOSTICS
+       ===================================================================== -->
+  <div id="modal-pwa" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="theme-surface theme-border border rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 theme-border border-b flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5" style="color: var(--accent);"></i>
+          <h3 class="font-bold text-base">PWA & System Diagnostics</h3>
+        </div>
+        <button id="btn-close-pwa-modal" type="button" class="p-1.5 rounded-xl pill-inactive">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="p-3 rounded-xl theme-elevated border theme-border space-y-1.5">
+          <div class="font-semibold text-sm flex items-center justify-between">
+            <span>Dynamic Web App Manifest</span>
+            <span id="diag-manifest-status" class="px-2 py-0.5 rounded-md font-mono text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Active</span>
+          </div>
+          <p class="theme-text-secondary">Generated as a Blob manifest with standalone display mode, SVG app icons, File Handlers, and Web Share Target routes.</p>
+        </div>
+
+        <div class="p-3 rounded-xl theme-elevated border theme-border space-y-1.5">
+          <div class="font-semibold text-sm flex items-center justify-between">
+            <span>Service Worker & Offline Cache</span>
+            <span id="diag-sw-status" class="px-2 py-0.5 rounded-md font-mono text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Checking...</span>
+          </div>
+          <p id="diag-sw-detail" class="theme-text-secondary">Caches core libraries (Marked, KaTeX, DOMPurify, Lucide) and intercepts /share-target POST payloads.</p>
+        </div>
+
+        <div class="p-3 rounded-xl theme-elevated border theme-border space-y-1.5">
+          <div class="font-semibold text-sm flex items-center justify-between">
+            <span>File System Access API</span>
+            <span id="diag-fsa-status" class="px-2 py-0.5 rounded-md font-mono text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Checking...</span>
+          </div>
+          <p class="theme-text-secondary">Supports direct read/write file handles on Chromium browsers with automatic IndexedDB handle persistence and mobile file picker fallback.</p>
+        </div>
+
+        <div class="p-3 rounded-xl theme-elevated border theme-border space-y-1.5">
+          <div class="font-semibold text-sm flex items-center justify-between">
+            <span>Web Share & Share Target API</span>
+            <span id="diag-share-status" class="px-2 py-0.5 rounded-md font-mono text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Ready</span>
+          </div>
+          <p class="theme-text-secondary">Share documents out as native files or receive incoming <code>.md</code>, <code>.tex</code>, <code>.html</code>, and <code>.txt</code> shares from Android/iOS share sheets.</p>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <button
+              id="btn-simulate-share-target"
+              type="button"
+              class="px-3 py-1.5 rounded-lg btn-accent font-semibold text-xs"
+            >
+              Simulate Incoming Share Payload
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 theme-border border-t flex justify-end">
+        <button id="btn-done-pwa-modal" type="button" class="px-4 py-2 rounded-xl btn-accent font-semibold text-xs">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: TEMPLATES & NEW FILE CREATOR
+       ===================================================================== -->
+  <div id="modal-templates" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="theme-surface theme-border border rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="p-4 theme-border border-b flex items-center justify-between">
+        <h3 class="font-bold text-base">Create from Template</h3>
+        <button id="btn-close-templates" type="button" class="p-1.5 rounded-xl pill-inactive">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <button type="button" data-template="markdown" class="template-choice w-full p-3 rounded-xl theme-elevated border theme-border text-left flex items-start gap-3 hover:opacity-90 transition">
+          <div class="p-2 rounded-lg btn-accent shrink-0 mt-0.5">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">Markdown + KaTeX Research Note</div>
+            <div class="text-xs theme-text-secondary mt-0.5">Includes GFM tables, code blocks, and inline/block LaTeX math equations.</div>
+          </div>
+        </button>
+
+        <button type="button" data-template="latex" class="template-choice w-full p-3 rounded-xl theme-elevated border theme-border text-left flex items-start gap-3 hover:opacity-90 transition">
+          <div class="p-2 rounded-lg btn-accent shrink-0 mt-0.5">
+            <i data-lucide="sigma" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">LaTeX Academic Paper</div>
+            <div class="text-xs theme-text-secondary mt-0.5">Full article structure with \title, \author, \section, theorem blocks, and calculus integrals.</div>
+          </div>
+        </button>
+
+        <button type="button" data-template="html" class="template-choice w-full p-3 rounded-xl theme-elevated border theme-border text-left flex items-start gap-3 hover:opacity-90 transition">
+          <div class="p-2 rounded-lg btn-accent shrink-0 mt-0.5">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">Interactive HTML5 Card</div>
+            <div class="text-xs theme-text-secondary mt-0.5">Self-contained HTML, CSS, and interactive JS counter rendered live in a sandboxed frame.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: RENAME / CONFIRMATION DIALOG (REPLACES PROMPT/CONFIRM/ALERT)
+       ===================================================================== -->
+  <div id="modal-dialog" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="theme-surface theme-border border rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="p-4 theme-border border-b">
+        <h3 id="dialog-title" class="font-bold text-base">Dialog</h3>
+      </div>
+      <div class="p-4 space-y-3">
+        <p id="dialog-message" class="text-xs theme-text-secondary"></p>
+        <input
+          id="dialog-input"
+          type="text"
+          class="hidden w-full px-3 py-2 rounded-xl theme-elevated border theme-border text-sm focus:outline-none"
+        />
+      </div>
+      <div class="p-3 theme-border border-t flex justify-end gap-2">
+        <button id="dialog-cancel" type="button" class="px-3.5 py-2 rounded-xl pill-inactive text-xs font-semibold">
+          Cancel
+        </button>
+        <button id="dialog-confirm" type="button" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER
+       ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT: PWA, INDEXEDDB, FSA, RENDERERS & UI
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. STARTER TEMPLATES & SNIPPET DEFINITIONS
+         ------------------------------------------------------------------- */
+      const STARTER_TEMPLATES = {
+        markdown: {
+          name: 'welcome.md',
+          language: 'markdown',
+          content: `# Welcome to TexMark Studio
+
+A **mobile-first Progressive Web App** built for writing **Markdown**, **LaTeX**, and **HTML** anywhere—even completely offline.
+
+## Key Capabilities
+- **Dual-Layer Storage**: Instant auto-save to **IndexedDB** plus direct disk read/write via the **File System Access API**.
+- **Web Share & Share Target**: Share files directly to other apps or receive \`.md\`, \`.tex\`, and \`.html\` files from your mobile share sheet.
+- **Eye-Friendly Themes**: Switch between **Day**, **Night**, and **Eye Comfort (Sepia)** modes in the top bar.
+
+## Inline & Block LaTeX Math
+Euler's identity connects five fundamental constants: $e^{i\\pi} + 1 = 0$.
+
+For a normal distribution with mean $\\mu$ and variance $\\sigma^2$, the probability density function is:
+
+$$f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} \\exp\\left(-\\frac{(x - \\mu)^2}{2\\sigma^2}\\right)$$
+
+## Feature Comparison
+
+| Feature | Storage Layer | Mobile Support |
+| :--- | :--- | :--- |
+| Auto-Save Vault | IndexedDB | Full Offline |
+| Direct Disk Edit | File System API | Chrome / Edge + Fallback |
+| Share Sheet | Web Share API | Native File & Text |
+
+> **Tip:** Tap **Preview** above (or **Split** on tablet/desktop) to see live updates as you type!`
+        },
+        latex: {
+          name: 'quantum_notes.tex',
+          language: 'latex',
+          content: `\\documentclass[12pt]{article}
+\\title{Foundations of Fourier Analysis \\& Wave Mechanics}
+\\author{Dr. Ada Lovelace \\and Alan Turing}
+\\date{November 2026}
+
+\\begin{document}
+\\maketitle
+
+\\section{Introduction}
+In mathematical physics, the **Fourier Transform** decomposes a function of time into its constituent frequencies. Let $f \\in L^1(\\mathbb{R})$ be an integrable function.
+
+\\subsection{Continuous Fourier Transform}
+The forward transform $\\hat{f}(\\xi)$ is defined for any real number $\\xi$ by the improper integral:
+
+$$\\hat{f}(\\xi) = \\int_{-\\infty}^{\\infty} f(x)\\, e^{-2\\pi i x \\xi}\\, dx$$
+
+\\begin{theorem}
+If $f$ and $\\hat{f}$ are both integrable, then $f$ can be recovered almost everywhere via the inverse transform:
+$$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\xi$$
+\\end{theorem}
+
+\\section{Key Properties}
+\\begin{itemize}
+  \\item \\textbf{Linearity}: $\\mathcal{F}\\{a f + b g\\} = a\\hat{f} + b\\hat{g}$
+  \\item \\textbf{Parseval's Identity}: $\\int_{-\\infty}^{\\infty} |f(x)|^2\\, dx = \\int_{-\\infty}^{\\infty} |\\hat{f}(\\xi)|^2\\, d\\xi$
+  \\item \\textbf{Gaussian Invariance}: The Gaussian $e^{-\\pi x^2}$ is its own Fourier transform.
+\\end{itemize}
+
+\\end{document}`
+        },
+        html: {
+          name: 'interactive_card.html',
+          language: 'html',
+          content: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      color: #1e1b4b;
+    }
+    .card {
+      background: white;
+      border-radius: 1.25rem;
+      padding: 2rem;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 20px 35px -10px rgba(79, 70, 229, 0.2);
+      text-align: center;
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+    p { color: #4338ca; font-size: 0.92rem; margin: 0 0 1.5rem; }
+    .counter {
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: #4f46e5;
+      margin: 0.75rem 0 1.25rem;
+    }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.4rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    button:active { transform: scale(0.96); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Live Sandboxed HTML5</h1>
+    <p>Edit the HTML, CSS, or JS in the editor tab to see real-time changes.</p>
+    <div class="counter" id="count">0</div>
+    <button onclick="document.getElementById('count').textContent = ++window.c">
+      Tap to Increment
+    </button>
+  </div>
+  <script>window.c = 0;<\/script>
+</body>
+</html>`
+        }
+      };
+
+      const LANGUAGE_SNIPPETS = {
+        markdown: [
+          { label: '# H1', insert: '# ', cursorOffset: 0 },
+          { label: '## H2', insert: '## ', cursorOffset: 0 },
+          { label: '**Bold**', insert: '****', cursorOffset: -2 },
+          { label: '*Italic*', insert: '**', cursorOffset: -1 },
+          { label: '$Math$', insert: '$$', cursorOffset: -1 },
+          { label: '$$Block$$', insert: '\n$$\n\n$$\n', cursorOffset: -4 },
+          { label: 'Code', insert: '\n```\n\n```\n', cursorOffset: -5 },
+          { label: 'Link', insert: '[text](https://)', cursorOffset: -1 },
+          { label: 'Table', insert: '\n| Col 1 | Col 2 |\n| :--- | :--- |\n| Val 1 | Val 2 |\n', cursorOffset: 0 }
+        ],
+        latex: [
+          { label: '\\frac{}{}', insert: '\\frac{}{}', cursorOffset: -3 },
+          { label: '\\sqrt{}', insert: '\\sqrt{}', cursorOffset: -1 },
+          { label: '\\sum', insert: '\\sum_{i=1}^{n} ', cursorOffset: 0 },
+          { label: '\\int', insert: '\\int_{a}^{b}  \\, dx', cursorOffset: -7 },
+          { label: '$$...$$', insert: '\n$$\n\n$$\n', cursorOffset: -4 },
+          { label: '\\section{}', insert: '\\section{}', cursorOffset: -1 },
+          { label: '\\textbf{}', insert: '\\textbf{}', cursorOffset: -1 },
+          { label: '\\alpha', insert: '\\alpha ', cursorOffset: 0 },
+          { label: '\\infty', insert: '\\infty ', cursorOffset: 0 }
+        ],
+        html: [
+          { label: '<div>', insert: '<div>\n  \n</div>', cursorOffset: -7 },
+          { label: '<p>', insert: '<p></p>', cursorOffset: -4 },
+          { label: '<h1>', insert: '<h1></h1>', cursorOffset: -5 },
+          { label: '<style>', insert: '<style>\n  \n</style>', cursorOffset: -9 },
+          { label: '<script>', insert: '<script>\n  \n<\/script>', cursorOffset: -10 },
+          { label: 'class=""', insert: 'class=""', cursorOffset: -1 },
+          { label: '<button>', insert: '<button type="button"></button>', cursorOffset: -9 },
+          { label: '<!-- -->', insert: '<!--  -->', cursorOffset: -4 }
+        ]
+      };
+
+      /* -------------------------------------------------------------------
+         2. APPLICATION STATE
+         ------------------------------------------------------------------- */
+      const state = {
+        theme: localStorage.getItem('texmark_theme') || 'day',
+        view: 'editor', // 'editor' | 'preview' | 'split'
+        wrapLines: true,
+        files: [],
+        activeFileId: null,
+        deferredInstallPrompt: null,
+        swStatus: 'Initializing...',
+        saveTimeout: null,
+        previewTimeout: null
+      };
+
+      /* -------------------------------------------------------------------
+         3. INDEXEDDB DUAL-LAYER STORAGE ENGINE (EditorVaultDB)
+         ------------------------------------------------------------------- */
+      const DB_NAME = 'EditorVaultDB';
+      const DB_VERSION = 1;
+      const STORE_FILES = 'files';
+      const STORE_INBOX = 'shared_inbox';
+      let dbInstance = null;
+
+      function openVaultDB() {
+        return new Promise((resolve, reject) => {
+          if (dbInstance) return resolve(dbInstance);
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_FILES)) {
+              const store = db.createObjectStore(STORE_FILES, { keyPath: 'id' });
+              store.createIndex('updatedAt', 'updatedAt', { unique: false });
+            }
+            if (!db.objectStoreNames.contains(STORE_INBOX)) {
+              db.createObjectStore(STORE_INBOX, { keyPath: 'id', autoIncrement: true });
+            }
+          };
+          req.onsuccess = (e) => {
+            dbInstance = e.target.result;
+            resolve(dbInstance);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      async function dbGetAllFiles() {
+        const db = await openVaultDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_FILES, 'readonly');
+          const store = tx.objectStore(STORE_FILES);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbPutFile(fileRecord) {
+        const db = await openVaultDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_FILES, 'readwrite');
+          const store = tx.objectStore(STORE_FILES);
+          // Note: FileSystemFileHandle is structured-cloneable in Chromium IndexedDB
+          const recordToStore = { ...fileRecord };
+          const req = store.put(recordToStore);
+          req.onsuccess = () => resolve(recordToStore);
+          req.onerror = () => {
+            // Fallback if handle cannot be cloned in a specific browser
+            delete recordToStore.handle;
+            const retry = store.put(recordToStore);
+            retry.onsuccess = () => resolve(recordToStore);
+            retry.onerror = () => reject(retry.error);
+          };
+        });
+      }
+
+      async function dbDeleteFile(id) {
+        const db = await openVaultDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_FILES, 'readwrite');
+          const req = tx.objectStore(STORE_FILES).delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbConsumeSharedInbox() {
+        try {
+          const db = await openVaultDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(STORE_INBOX, 'readwrite');
+            const store = tx.objectStore(STORE_INBOX);
+            const req = store.getAll();
+            req.onsuccess = () => {
+              const items = req.result || [];
+              if (items.length > 0) {
+                store.clear();
+              }
+              resolve(items);
+            };
+            req.onerror = () => resolve([]);
+          });
+        } catch (err) {
+          return [];
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         4. DYNAMIC PWA MANIFEST & INLINE SERVICE WORKER REGISTRATION
+         ------------------------------------------------------------------- */
+      function generateSvgIconDataUrl(bgHex, fgHex) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="${bgHex}"/>
+          <path d="M148 164h216M256 164v196M164 340l52-92 44 64 36-44 52 72" stroke="${fgHex}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function setupDynamicManifest() {
+        try {
+          const iconUrl = generateSvgIconDataUrl('#4F46E5', '#FFFFFF');
+          const baseHref = window.location.href.split('#')[0].split('?')[0];
+          const shareActionUrl = new URL('./share-target', baseHref).href;
+
+          const manifest = {
+            name: 'TexMark Studio — HTML, LaTeX & Markdown Editor',
+            short_name: 'TexMark',
+            description: 'Offline-first PWA editor for Markdown, LaTeX, and HTML with live preview and File System Access.',
+            start_url: baseHref,
+            scope: new URL('./', baseHref).href,
+            display: 'standalone',
+            orientation: 'any',
+            background_color: '#F8FAFC',
+            theme_color: '#4F46E5',
+            icons: [
+              { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ],
+            file_handlers: [
+              {
+                action: baseHref,
+                accept: {
+                  'text/markdown': ['.md', '.markdown'],
+                  'application/x-tex': ['.tex', '.latex'],
+                  'text/html': ['.html', '.htm'],
+                  'text/plain': ['.txt']
+                }
+              }
+            ],
+            share_target: {
+              action: shareActionUrl,
+              method: 'POST',
+              enctype: 'multipart/form-data',
+              params: {
+                title: 'title',
+                text: 'text',
+                url: 'url',
+                files: [
+                  {
+                    name: 'shared_files',
+                    accept: ['.html', '.htm', '.tex', '.latex', '.md', '.markdown', '.txt', 'text/*']
+                  }
+                ]
+              }
+            }
+          };
+
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = manifestUrl;
+          document.head.appendChild(link);
+        } catch (err) {
+          console.warn('Dynamic manifest setup warning:', err);
+        }
+      }
+
+      async function registerInlineServiceWorker() {
+        const swBadge = document.getElementById('diag-sw-status');
+        const swDetail = document.getElementById('diag-sw-detail');
+
+        if (!('serviceWorker' in navigator)) {
+          state.swStatus = 'Unsupported';
+          if (swBadge) swBadge.textContent = 'Unsupported';
+          return;
+        }
+
+        const swCode = `
+          const CACHE_NAME = 'texmark-pwa-v1';
+          const CDN_ASSETS = [
+            'https://unpkg.com/lucide@latest',
+            'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
+            'https://cdn.jsdelivr.net/npm/dompurify@3.0.11/dist/purify.min.js',
+            'https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css',
+            'https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js'
+          ];
+
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => {
+                return Promise.allSettled(CDN_ASSETS.map((url) => cache.add(url)));
+              }).then(() => self.skipWaiting())
+            );
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+
+          function queueShareInIDB(payload) {
+            return new Promise((resolve) => {
+              const req = indexedDB.open('EditorVaultDB', 1);
+              req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('files')) {
+                  db.createObjectStore('files', { keyPath: 'id' });
+                }
+                if (!db.objectStoreNames.contains('shared_inbox')) {
+                  db.createObjectStore('shared_inbox', { keyPath: 'id', autoIncrement: true });
+                }
+              };
+              req.onsuccess = (e) => {
+                const db = e.target.result;
+                const tx = db.transaction('shared_inbox', 'readwrite');
+                tx.objectStore('shared_inbox').add({ ...payload, receivedAt: Date.now() });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+              };
+              req.onerror = () => resolve();
+            });
+          }
+
+          self.addEventListener('fetch', (event) => {
+            const url = new URL(event.request.url);
+
+            // Intercept Web Share Target POST requests
+            if (event.request.method === 'POST' && url.pathname.endsWith('/share-target')) {
+              event.respondWith((async () => {
+                try {
+                  const formData = await event.request.formData();
+                  const title = formData.get('title') || '';
+                  const text = formData.get('text') || '';
+                  const sharedUrl = formData.get('url') || '';
+                  const files = formData.getAll('shared_files');
+
+                  let fileName = title ? title.replace(/[^a-zA-Z0-9._-]/g, '_') + '.md' : 'shared_note.md';
+                  let fileContent = [title ? '# ' + title : '', text, sharedUrl].filter(Boolean).join('\\n\\n');
+
+                  if (files && files.length > 0 && files[0] && typeof files[0].text === 'function') {
+                    fileName = files[0].name || fileName;
+                    fileContent = await files[0].text();
+                  }
+
+                  const payload = { title, text, url: sharedUrl, fileName, fileContent };
+                  await queueShareInIDB(payload);
+
+                  const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+                  for (const client of clientsList) {
+                    client.postMessage({ type: 'WEB_SHARE_TARGET', payload });
+                  }
+                } catch (err) {
+                  console.error('Share target SW error:', err);
+                }
+                return Response.redirect('./?shared=1', 303);
+              })());
+              return;
+            }
+
+            // Stale-while-revalidate for GET requests
+            if (event.request.method === 'GET') {
+              event.respondWith(
+                caches.match(event.request).then((cached) => {
+                  const networkFetch = fetch(event.request).then((res) => {
+                    if (res && res.status === 200) {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                    }
+                    return res;
+                  }).catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            }
+          });
+        `;
+
+        try {
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          const reg = await navigator.serviceWorker.register(swUrl);
+          state.swStatus = 'Active (Blob SW)';
+          if (swBadge) swBadge.textContent = 'Registered';
+          if (swDetail) {
+            swDetail.textContent = `Service Worker registered in scope: ${reg.scope}. Offline caching & Share Target interception enabled.`;
+          }
+        } catch (err) {
+          // Browsers restrict Blob URL Service Workers in opaque/sandboxed iframes or strict origins
+          state.swStatus = 'Sandboxed Fallback';
+          if (swBadge) swBadge.textContent = 'Sandbox Mode';
+          if (swDetail) {
+            swDetail.textContent =
+              'Running inside a restricted/Blob origin where Service Worker scope is sandboxed. URL query share targets, LaunchQueue, and IndexedDB offline persistence remain active.';
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         5. UTILITIES: LANGUAGE DETECTION, TOASTS & MODAL DIALOGS
+         ------------------------------------------------------------------- */
+      function detectLanguageFromFilename(filename, content = '') {
+        const lower = (filename || '').toLowerCase().trim();
+        if (lower.endsWith('.tex') || lower.endsWith('.latex')) return 'latex';
+        if (lower.endsWith('.html') || lower.endsWith('.htm')) return 'html';
+        if (lower.endsWith('.md') || lower.endsWith('.markdown')) return 'markdown';
+
+        const trimmed = (content || '').trim();
+        if (trimmed.startsWith('<!DOCTYPE html') || trimmed.startsWith('<html') || /<\/(div|body|html|p|style|script)>/i.test(trimmed)) {
+          return 'html';
+        }
+        if (/\\(documentclass|begin\{document\}|section\{|frac\{|title\{)/.test(trimmed)) {
+          return 'latex';
+        }
+        return 'markdown';
+      }
+
+      function getExtensionForLanguage(lang) {
+        if (lang === 'latex') return '.tex';
+        if (lang === 'html') return '.html';
+        return '.md';
+      }
+
+      function getMimeForLanguage(lang) {
+        if (lang === 'latex') return 'application/x-tex';
+        if (lang === 'html') return 'text/html';
+        return 'text/markdown';
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className =
+          'px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-2 transition-all duration-200 transform translate-y-2 opacity-0 border theme-surface theme-border theme-text';
+
+        let iconName = 'info';
+        let iconColor = 'var(--accent)';
+        if (type === 'success') {
+          iconName = 'check-circle-2';
+          iconColor = 'var(--success)';
+        } else if (type === 'warning') {
+          iconName = 'alert-triangle';
+          iconColor = 'var(--warning)';
+        } else if (type === 'error') {
+          iconName = 'alert-circle';
+          iconColor = 'var(--danger)';
+        }
+
+        toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0" style="color: ${iconColor};"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        if (window.lucide) lucide.createIcons({ nodes: [toast] });
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function openCustomDialog({ title, message, showInput = false, defaultValue = '', confirmText = 'Confirm' }) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById('modal-dialog');
+          const titleEl = document.getElementById('dialog-title');
+          const msgEl = document.getElementById('dialog-message');
+          const inputEl = document.getElementById('dialog-input');
+          const cancelBtn = document.getElementById('dialog-cancel');
+          const confirmBtn = document.getElementById('dialog-confirm');
+
+          titleEl.textContent = title;
+          msgEl.textContent = message;
+          confirmBtn.textContent = confirmText;
+
+          if (showInput) {
+            inputEl.classList.remove('hidden');
+            inputEl.value = defaultValue;
+          } else {
+            inputEl.classList.add('hidden');
+          }
+
+          modal.classList.remove('hidden');
+          if (showInput) {
+            setTimeout(() => {
+              inputEl.focus();
+              inputEl.select();
+            }, 30);
+          }
+
+          const cleanup = (result) => {
+            modal.classList.add('hidden');
+            cancelBtn.onclick = null;
+            confirmBtn.onclick = null;
+            inputEl.onkeydown = null;
+            resolve(result);
+          };
+
+          cancelBtn.onclick = () => cleanup(null);
+          confirmBtn.onclick = () => cleanup(showInput ? inputEl.value.trim() : true);
+          inputEl.onkeydown = (e) => {
+            if (e.key === 'Enter') cleanup(inputEl.value.trim());
+            if (e.key === 'Escape') cleanup(null);
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         6. LIVE PREVIEW RENDERERS (MARKDOWN + KATEX, LATEX DOC, SANDBOX HTML)
+         ------------------------------------------------------------------- */
+      function renderMathInText(rawText) {
+        if (!window.katex) return rawText;
+
+        // Protect code blocks and inline code before math substitution
+        const codePlaceholders = [];
+        let protectedText = rawText.replace(/```[\s\S]*?```|`[^`\n]+`/g, (match) => {
+          const idx = codePlaceholders.length;
+          codePlaceholders.push(match);
+          return `@@CODE_BLOCK_${idx}@@`;
+        });
+
+        // Render display math $$...$$
+        protectedText = protectedText.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+          try {
+            return katex.renderToString(expr.trim(), { displayMode: true, throwOnError: false });
+          } catch (e) {
+            return `<pre class="text-red-500">${escapeHtml(expr)}</pre>`;
+          }
+        });
+
+        // Render inline math $...$
+        protectedText = protectedText.replace(/(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g, (_, expr) => {
+          try {
+            return katex.renderToString(expr.trim(), { displayMode: false, throwOnError: false });
+          } catch (e) {
+            return `<code>${escapeHtml(expr)}</code>`;
+          }
+        });
+
+        // Restore code blocks
+        protectedText = protectedText.replace(/@@CODE_BLOCK_(\d+)@@/g, (_, idx) => codePlaceholders[Number(idx)]);
+        return protectedText;
+      }
+
+      function renderMarkdownPreview(source) {
+        const withMath = renderMathInText(source);
+        const rawHtml = window.marked
+          ? marked.parse(withMath, { breaks: true, gfm: true })
+          : `<pre>${escapeHtml(source)}</pre>`;
+        return window.DOMPurify ? DOMPurify.sanitize(rawHtml) : rawHtml;
+      }
+
+      function renderLatexDocumentPreview(source) {
+        let tex = source || '';
+
+        // Strip comments (% not preceded by \)
+        tex = tex.replace(/(?<!\\)%.*$/gm, '');
+
+        // Extract preamble metadata
+        const titleMatch = tex.match(/\\title\{([\s\S]*?)\}/);
+        const authorMatch = tex.match(/\\author\{([\s\S]*?)\}/);
+        const dateMatch = tex.match(/\\date\{([\s\S]*?)\}/);
+
+        // Extract body if \begin{document} exists
+        const docBodyMatch = tex.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/);
+        let body = docBodyMatch ? docBodyMatch[1] : tex;
+
+        // Remove preamble macros if no \begin{document} was used
+        if (!docBodyMatch) {
+          body = body
+            .replace(/\\documentclass(\[.*?\])?\{.*?\}/g, '')
+            .replace(/\\usepackage(\[.*?\])?\{.*?\}/g, '')
+            .replace(/\\title\{[\s\S]*?\}/g, '')
+            .replace(/\\author\{[\s\S]*?\}/g, '')
+            .replace(/\\date\{[\s\S]*?\}/g, '');
+        }
+
+        // Handle \maketitle
+        let headerHtml = '';
+        if (titleMatch || authorMatch || dateMatch) {
+          const cleanMeta = (str) =>
+            escapeHtml(str)
+              .replace(/\\and/g, ' &bull; ')
+              .replace(/\\\\/g, '<br/>');
+          headerHtml = `
+            <div class="latex-doc-header">
+              ${titleMatch ? `<div class="latex-doc-title">${cleanMeta(titleMatch[1])}</div>` : ''}
+              ${authorMatch ? `<div class="latex-doc-author">${cleanMeta(authorMatch[1])}</div>` : ''}
+              ${dateMatch ? `<div class="latex-doc-date">${cleanMeta(dateMatch[1])}</div>` : ''}
+            </div>
+          `;
+        }
+        body = body.replace(/\\maketitle/g, headerHtml);
+
+        // Protect display math $$...$$, \[...\], and \begin{equation|align}
+        const mathBlocks = [];
+        const storeMath = (texExpr, displayMode) => {
+          const id = mathBlocks.length;
+          let rendered = '';
+          try {
+            rendered = window.katex
+              ? katex.renderToString(texExpr.trim(), { displayMode, throwOnError: false })
+              : escapeHtml(texExpr);
+          } catch (e) {
+            rendered = `<code>${escapeHtml(texExpr)}</code>`;
+          }
+          mathBlocks.push(rendered);
+          return `@@LATEX_MATH_${id}@@`;
+        };
+
+        body = body.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => storeMath(m, true));
+        body = body.replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => storeMath(m, true));
+        body = body.replace(/\\begin\{(equation\*?|align\*?|gather\*?)\}([\s\S]+?)\\end\{\1\}/g, (_, env, m) =>
+          storeMath(env.startsWith('align') ? `\\begin{aligned}${m}\\end{aligned}` : m, true)
+        );
+        body = body.replace(/(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g, (_, m) => storeMath(m, false));
+        body = body.replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => storeMath(m, false));
+
+        // Convert LaTeX structural & formatting macros into HTML
+        body = body
+          .replace(/\\section\*?\{([^\}]+)\}/g, '<h2>$1</h2>')
+          .replace(/\\subsection\*?\{([^\}]+)\}/g, '<h3>$1</h3>')
+          .replace(/\\subsubsection\*?\{([^\}]+)\}/g, '<h4>$1</h4>')
+          .replace(/\\textbf\{([^\}]+)\}/g, '<strong>$1</strong>')
+          .replace(/\\textit\{([^\}]+)\}/g, '<em>$1</em>')
+          .replace(/\\emph\{([^\}]+)\}/g, '<em>$1</em>')
+          .replace(/\\underline\{([^\}]+)\}/g, '<u>$1</u>')
+          .replace(/\\texttt\{([^\}]+)\}/g, '<code>$1</code>')
+          .replace(/\\begin\{(theorem|lemma|definition|proof|abstract)\}/gi, (_, env) => {
+            const label = env.charAt(0).toUpperCase() + env.slice(1);
+            return `<div class="latex-env-box"><strong>${label}.</strong> `;
+          })
+          .replace(/\\end\{(theorem|lemma|definition|proof|abstract)\}/gi, '</div>')
+          .replace(/\\begin\{itemize\}/g, '<ul>')
+          .replace(/\\end\{itemize\}/g, '</ul>')
+          .replace(/\\begin\{enumerate\}/g, '<ol>')
+          .replace(/\\end\{enumerate\}/g, '</ol>')
+          .replace(/\\item\s+/g, '<li>')
+          .replace(/\\\\/g, '<br/>');
+
+        // Wrap plain text paragraphs cleanly
+        const paragraphs = body
+          .split(/\n{2,}/)
+          .map((block) => block.trim())
+          .filter(Boolean)
+          .map((block) => {
+            if (/^<(h[1-4]|ul|ol|div|blockquote|pre)/i.test(block)) return block;
+            return `<p>${block}</p>`;
+          })
+          .join('\n');
+
+        const restored = paragraphs.replace(/@@LATEX_MATH_(\d+)@@/g, (_, idx) => mathBlocks[Number(idx)]);
+        return window.DOMPurify ? DOMPurify.sanitize(restored) : restored;
+      }
+
+      function updateLivePreview() {
+        const activeFile = getActiveFile();
+        if (!activeFile) return;
+
+        const richOutput = document.getElementById('rich-preview-output');
+        const htmlFrame = document.getElementById('html-preview-frame');
+        const modeLabel = document.getElementById('preview-mode-label');
+
+        if (activeFile.language === 'html') {
+          richOutput.classList.add('hidden');
+          htmlFrame.classList.remove('hidden');
+          modeLabel.textContent = 'Sandboxed HTML5 Live Frame';
+          htmlFrame.srcdoc = activeFile.content;
+        } else if (activeFile.language === 'latex') {
+          htmlFrame.classList.add('hidden');
+          richOutput.classList.remove('hidden');
+          modeLabel.textContent = 'LaTeX + KaTeX Document Preview';
+          richOutput.innerHTML = renderLatexDocumentPreview(activeFile.content);
+        } else {
+          htmlFrame.classList.add('hidden');
+          richOutput.classList.remove('hidden');
+          modeLabel.textContent = 'Markdown + KaTeX Live Preview';
+          richOutput.innerHTML = renderMarkdownPreview(activeFile.content);
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         7. WORKSPACE & FILE MANAGEMENT (INDEXEDDB + FILE SYSTEM ACCESS API)
+         ------------------------------------------------------------------- */
+      function getActiveFile() {
+        return state.files.find((f) => f.id === state.activeFileId) || null;
+      }
+
+      function createFileObject({ name, content, language, handle = null }) {
+        const resolvedLang = language || detectLanguageFromFilename(name, content);
+        return {
+          id: 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          name: name || 'untitled' + getExtensionForLanguage(resolvedLang),
+          content: content ?? '',
+          language: resolvedLang,
+          updatedAt: Date.now(),
+          handle
+        };
+      }
+
+      async function setActiveFile(fileId) {
+        const target = state.files.find((f) => f.id === fileId);
+        if (!target) return;
+
+        state.activeFileId = target.id;
+        localStorage.setItem('texmark_active_file', target.id);
+
+        const editorEl = document.getElementById('code-editor');
+        const filenameInput = document.getElementById('input-filename');
+
+        filenameInput.value = target.name;
+        editorEl.value = target.content;
+
+        updateLanguageUI(target.language);
+        updateEditorMetricsAndGutter();
+        updateLivePreview();
+        renderWorkspaceFileList();
+        updateDiskLinkBadge();
+      }
+
+      function updateDiskLinkBadge() {
+        const file = getActiveFile();
+        const badgeText = document.getElementById('disk-link-text');
+        if (!badgeText || !file) return;
+        badgeText.textContent = file.handle ? `Disk: ${file.handle.name}` : 'IndexedDB Vault';
+      }
+
+      function markSavedState(saved) {
+        const badge = document.getElementById('save-status-badge');
+        if (!badge) return;
+        if (saved) {
+          badge.style.color = 'var(--success)';
+          badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3 h-3"></i><span class="hidden sm:inline">Saved</span>`;
+        } else {
+          badge.style.color = 'var(--warning)';
+          badge.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i><span class="hidden sm:inline">Saving</span>`;
+        }
+        if (window.lucide) lucide.createIcons({ nodes: [badge] });
+      }
+
+      function scheduleAutoSave() {
+        const file = getActiveFile();
+        if (!file) return;
+
+        markSavedState(false);
+        clearTimeout(state.saveTimeout);
+        state.saveTimeout = setTimeout(async () => {
+          file.updatedAt = Date.now();
+          await dbPutFile(file);
+          markSavedState(true);
+          renderWorkspaceFileList();
+        }, 350);
+      }
+
+      async function openDeviceFile() {
+        // Feature-detect File System Access API
+        if ('showOpenFilePicker' in window) {
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              multiple: false,
+              types: [
+                {
+                  description: 'Markdown, LaTeX & HTML Documents',
+                  accept: {
+                    'text/markdown': ['.md', '.markdown'],
+                    'application/x-tex': ['.tex', '.latex'],
+                    'text/html': ['.html', '.htm'],
+                    'text/plain': ['.txt']
+                  }
+                }
+              ]
+            });
+            const fileData = await handle.getFile();
+            const content = await fileData.text();
+            const newDoc = createFileObject({
+              name: fileData.name,
+              content,
+              language: detectLanguageFromFilename(fileData.name, content),
+              handle
+            });
+            await dbPutFile(newDoc);
+            state.files.unshift(newDoc);
+            await setActiveFile(newDoc.id);
+            closeDrawer();
+            showToast(`Opened "${fileData.name}" with direct disk link`, 'success');
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            console.warn('showOpenFilePicker fallback triggered:', err);
+          }
+        }
+
+        // Mobile Safari / Firefox fallback via hidden <input type="file">
+        const fallbackInput = document.getElementById('fallback-file-input');
+        fallbackInput.value = '';
+        fallbackInput.click();
+      }
+
+      async function saveFileToDevice(forceSaveAs = false) {
+        const file = getActiveFile();
+        if (!file) return;
+
+        // 1. Write directly to linked FileSystemFileHandle if available and not Save As
+        if (!forceSaveAs && file.handle && typeof file.handle.createWritable === 'function') {
+          try {
+            const perm = await file.handle.requestPermission({ mode: 'readwrite' });
+            if (perm === 'granted') {
+              const writable = await file.handle.createWritable();
+              await writable.write(file.content);
+              await writable.close();
+              await dbPutFile(file);
+              markSavedState(true);
+              showToast(`Saved directly to "${file.handle.name}"`, 'success');
+              return;
+            }
+          } catch (err) {
+            console.warn('Direct handle write failed, falling back to picker/download:', err);
+          }
+        }
+
+        // 2. Use showSaveFilePicker if supported
+        if ('showSaveFilePicker' in window) {
+          try {
+            const ext = getExtensionForLanguage(file.language);
+            const handle = await window.showSaveFilePicker({
+              suggestedName: file.name,
+              types: [
+                {
+                  description: `${file.language.toUpperCase()} File`,
+                  accept: { [getMimeForLanguage(file.language)]: [ext] }
+                }
+              ]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(file.content);
+            await writable.close();
+
+            file.handle = handle;
+            file.name = handle.name;
+            document.getElementById('input-filename').value = file.name;
+            await dbPutFile(file);
+            updateDiskLinkBadge();
+            renderWorkspaceFileList();
+            showToast(`Saved to device as "${handle.name}"`, 'success');
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            console.warn('showSaveFilePicker fallback triggered:', err);
+          }
+        }
+
+        // 3. Universal Blob download fallback for iOS Safari & Firefox
+        const blob = new Blob([file.content], { type: getMimeForLanguage(file.language) + ';charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded "${file.name}"`, 'success');
+      }
+
+      /* -------------------------------------------------------------------
+         8. WEB SHARE API & WEB SHARE TARGET RECEIVER
+         ------------------------------------------------------------------- */
+      async function shareCurrentDocument() {
+        const file = getActiveFile();
+        if (!file) return;
+
+        const mime = getMimeForLanguage(file.language);
+        const shareFile = new File([file.content], file.name, { type: 'text/plain' });
+
+        // Try sharing as a native File object first
+        if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+          try {
+            await navigator.share({
+              title: file.name,
+              text: `Shared from TexMark Studio (${file.language.toUpperCase()})`,
+              files: [shareFile]
+            });
+            showToast('Shared file successfully', 'success');
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback to sharing title + text via Web Share API
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: file.name,
+              text: file.content
+            });
+            showToast('Shared document text', 'success');
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+
+        // Desktop clipboard fallback using document.execCommand('copy')
+        const temp = document.createElement('textarea');
+        temp.value = file.content;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+        showToast('Web Share unavailable — copied content to clipboard', 'info');
+      }
+
+      async function ingestIncomingSharedContent({ fileName, fileContent, title, text, url }) {
+        const resolvedContent =
+          fileContent || [title ? `# ${title}` : '', text, url].filter(Boolean).join('\n\n');
+        if (!resolvedContent.trim()) return;
+
+        const resolvedName =
+          fileName ||
+          (title ? title.replace(/[^a-zA-Z0-9._-]/g, '_') + '.md' : `shared_${Date.now().toString().slice(-4)}.md`);
+
+        const newDoc = createFileObject({
+          name: resolvedName,
+          content: resolvedContent,
+          language: detectLanguageFromFilename(resolvedName, resolvedContent)
+        });
+
+        await dbPutFile(newDoc);
+        state.files.unshift(newDoc);
+        await setActiveFile(newDoc.id);
+        showToast(`Imported shared file "${resolvedName}"`, 'success');
+      }
+
+      async function checkAllIncomingShareChannels() {
+        // 1. Check URL query parameters (?title=...&text=...&url=...)
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('title') || params.has('text') || params.has('url')) {
+          await ingestIncomingSharedContent({
+            title: params.get('title') || '',
+            text: params.get('text') || '',
+            url: params.get('url') || ''
+          });
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        // 2. Check IndexedDB shared_inbox queued by Service Worker POST /share-target
+        const queuedItems = await dbConsumeSharedInbox();
+        for (const item of queuedItems) {
+          await ingestIncomingSharedContent(item);
+        }
+
+        // 3. Check File Handling API (window.launchQueue)
+        if ('launchQueue' in window && typeof window.launchQueue.setConsumer === 'function') {
+          window.launchQueue.setConsumer(async (launchParams) => {
+            if (!launchParams.files || launchParams.files.length === 0) return;
+            for (const handle of launchParams.files) {
+              const f = await handle.getFile();
+              const content = await f.text();
+              await ingestIncomingSharedContent({
+                fileName: f.name,
+                fileContent: content
+              });
+            }
+          });
+        }
+
+        // 4. Listen for live Service Worker postMessage events
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.addEventListener('message', async (event) => {
+            if (event.data && event.data.type === 'WEB_SHARE_TARGET' && event.data.payload) {
+              await ingestIncomingSharedContent(event.data.payload);
+            }
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         9. UI RENDERING: THEMES, VIEWS, SNIPPETS, GUTTER & FILE DRAWER
+         ------------------------------------------------------------------- */
+      function applyTheme(themeName) {
+        state.theme = themeName;
+        localStorage.setItem('texmark_theme', themeName);
+        document.body.setAttribute('data-theme', themeName);
+
+        const metaTheme = document.getElementById('meta-theme-color');
+        const iconEl = document.getElementById('theme-icon');
+        const labelEl = document.getElementById('theme-label');
+
+        if (themeName === 'night') {
+          metaTheme.setAttribute('content', '#0B0F19');
+          iconEl.setAttribute('data-lucide', 'moon');
+          labelEl.textContent = 'Night';
+        } else if (themeName === 'sepia') {
+          metaTheme.setAttribute('content', '#F4ECD8');
+          iconEl.setAttribute('data-lucide', 'glasses');
+          labelEl.textContent = 'Eye Comfort';
+        } else {
+          metaTheme.setAttribute('content', '#F8FAFC');
+          iconEl.setAttribute('data-lucide', 'sun');
+          labelEl.textContent = 'Day';
+        }
+
+        if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('btn-theme-cycle')] });
+      }
+
+      function cycleTheme() {
+        const order = ['day', 'night', 'sepia'];
+        const next = order[(order.indexOf(state.theme) + 1) % order.length];
+        applyTheme(next);
+        const names = { day: 'Day Mode', night: 'Night Mode', sepia: 'Eye Comfort (Sepia)' };
+        showToast(`Theme: ${names[next]}`, 'info');
+      }
+
+      function updateLanguageUI(lang) {
+        document.querySelectorAll('.lang-pill').forEach((btn) => {
+          const isMatch = btn.dataset.lang === lang;
+          btn.classList.toggle('pill-active', isMatch);
+          btn.classList.toggle('pill-inactive', !isMatch);
+        });
+
+        // Update file icon in top bar
+        const iconEl = document.getElementById('active-file-icon');
+        if (iconEl) {
+          const iconMap = { markdown: 'file-text', latex: 'sigma', html: 'code-2' };
+          iconEl.setAttribute('data-lucide', iconMap[lang] || 'file-text');
+          if (window.lucide) lucide.createIcons({ nodes: [iconEl.parentElement] });
+        }
+
+        // Render quick-insert snippet buttons
+        const bar = document.getElementById('snippet-bar');
+        const snippets = LANGUAGE_SNIPPETS[lang] || [];
+        bar.innerHTML = snippets
+          .map(
+            (s, i) => `
+            <button
+              type="button"
+              data-snip-idx="${i}"
+              class="snip-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium theme-surface border theme-border hover:opacity-85 active:scale-95 transition shrink-0"
+            >${escapeHtml(s.label)}</button>
+          `
+          )
+          .join('');
+
+        bar.querySelectorAll('.snip-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const snip = snippets[Number(btn.dataset.snipIdx)];
+            if (snip) insertTextAtCursor(snip.insert, snip.cursorOffset);
+          };
+        });
+      }
+
+      function insertTextAtCursor(text, cursorOffset = 0) {
+        const textarea = document.getElementById('code-editor');
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const current = textarea.value;
+
+        textarea.value = current.slice(0, start) + text + current.slice(end);
+        const nextPos = start + text.length + cursorOffset;
+        textarea.focus();
+        textarea.setSelectionRange(nextPos, nextPos);
+
+        handleEditorInput();
+      }
+
+      function setViewMode(viewMode) {
+        state.view = viewMode;
+        const editorPane = document.getElementById('pane-editor');
+        const previewPane = document.getElementById('pane-preview');
+
+        document.querySelectorAll('.view-pill').forEach((btn) => {
+          const active = btn.dataset.view === viewMode;
+          btn.classList.toggle('pill-active', active);
+          btn.classList.toggle('pill-inactive', !active);
+        });
+
+        if (viewMode === 'editor') {
+          editorPane.classList.remove('hidden');
+          editorPane.classList.add('flex');
+          previewPane.classList.add('hidden');
+          previewPane.classList.remove('flex');
+        } else if (viewMode === 'preview') {
+          editorPane.classList.add('hidden');
+          editorPane.classList.remove('flex');
+          previewPane.classList.remove('hidden');
+          previewPane.classList.add('flex');
+          updateLivePreview();
+        } else if (viewMode === 'split') {
+          editorPane.classList.remove('hidden');
+          editorPane.classList.add('flex');
+          previewPane.classList.remove('hidden');
+          previewPane.classList.add('flex');
+          updateLivePreview();
+        }
+      }
+
+      function updateEditorMetricsAndGutter() {
+        const textarea = document.getElementById('code-editor');
+        const gutter = document.getElementById('line-gutter');
+        const stats = document.getElementById('stat-counts');
+
+        const val = textarea.value;
+        const lines = val.split('\n').length;
+        const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+        const chars = val.length;
+
+        stats.textContent = `${lines} lines · ${words} words · ${chars} chars`;
+
+        // Update line numbers efficiently
+        let gutterHtml = '';
+        for (let i = 1; i <= lines; i++) {
+          gutterHtml += i + '<br/>';
+        }
+        gutter.innerHTML = gutterHtml;
+        gutter.scrollTop = textarea.scrollTop;
+      }
+
+      function renderWorkspaceFileList() {
+        const listEl = document.getElementById('workspace-file-list');
+        const countEl = document.getElementById('workspace-file-count');
+        countEl.textContent = `${state.files.length} file${state.files.length === 1 ? '' : 's'}`;
+
+        if (state.files.length === 0) {
+          listEl.innerHTML = `<div class="p-4 text-center text-xs theme-text-muted">No files in workspace. Create or open one above.</div>`;
+          return;
+        }
+
+        const iconMap = { markdown: 'file-text', latex: 'sigma', html: 'code-2' };
+
+        listEl.innerHTML = state.files
+          .map((file) => {
+            const isActive = file.id === state.activeFileId;
+            const dateStr = new Date(file.updatedAt || Date.now()).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+            return `
+              <div
+                data-file-id="${file.id}"
+                class="file-row group p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+                  isActive ? 'theme-elevated theme-border-strong shadow-xs' : 'theme-surface theme-border hover:opacity-90'
+                }"
+              >
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div class="p-2 rounded-lg shrink-0 ${isActive ? 'btn-accent' : 'theme-elevated'}">
+                    <i data-lucide="${iconMap[file.language] || 'file-text'}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold truncate">${escapeHtml(file.name)}</div>
+                    <div class="text-[11px] theme-text-muted flex items-center gap-1.5 mt-0.5">
+                      <span class="uppercase font-mono">${file.language}</span>
+                      <span>·</span>
+                      <span>${dateStr}</span>
+                      ${file.handle ? '<span>· Disk Linked</span>' : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-action="rename"
+                    data-file-id="${file.id}"
+                    class="file-action-btn p-1.5 rounded-lg pill-inactive"
+                    title="Rename File"
+                  >
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-file-id="${file.id}"
+                    class="file-action-btn p-1.5 rounded-lg pill-inactive"
+                    title="Delete File"
+                  >
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+
+        listEl.querySelectorAll('.file-row').forEach((row) => {
+          row.onclick = async (e) => {
+            if (e.target.closest('.file-action-btn')) return;
+            await setActiveFile(row.dataset.fileId);
+            closeDrawer();
+          };
+        });
+
+        listEl.querySelectorAll('.file-action-btn').forEach((btn) => {
+          btn.onclick = async (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.fileId;
+            const action = btn.dataset.action;
+            const target = state.files.find((f) => f.id === id);
+            if (!target) return;
+
+            if (action === 'rename') {
+              const newName = await openCustomDialog({
+                title: 'Rename Document',
+                message: 'Enter a new filename (use .md, .tex, or .html extension):',
+                showInput: true,
+                defaultValue: target.name,
+                confirmText: 'Rename'
+              });
+              if (newName && newName !== target.name) {
+                target.name = newName;
+                target.language = detectLanguageFromFilename(newName, target.content);
+                target.updatedAt = Date.now();
+                await dbPutFile(target);
+                if (target.id === state.activeFileId) {
+                  document.getElementById('input-filename').value = target.name;
+                  updateLanguageUI(target.language);
+                  updateLivePreview();
+                }
+                renderWorkspaceFileList();
+                showToast(`Renamed to "${newName}"`, 'success');
+              }
+            } else if (action === 'delete') {
+              const ok = await openCustomDialog({
+                title: 'Delete Document',
+                message: `Remove "${target.name}" from your IndexedDB workspace?`,
+                confirmText: 'Delete'
+              });
+              if (ok) {
+                await dbDeleteFile(id);
+                state.files = state.files.filter((f) => f.id !== id);
+                if (state.files.length === 0) {
+                  const fresh = createFileObject(STARTER_TEMPLATES.markdown);
+                  await dbPutFile(fresh);
+                  state.files.push(fresh);
+                }
+                if (id === state.activeFileId) {
+                  await setActiveFile(state.files[0].id);
+                } else {
+                  renderWorkspaceFileList();
+                }
+                showToast(`Deleted "${target.name}"`, 'info');
+              }
+            }
+          };
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         10. DRAWER & EVENT WIRING
+         ------------------------------------------------------------------- */
+      function openDrawer() {
+        const overlay = document.getElementById('drawer-overlay');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const panel = document.getElementById('drawer-panel');
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          backdrop.classList.remove('opacity-0');
+          panel.classList.remove('-translate-x-full');
+        });
+      }
+
+      function closeDrawer() {
+        const overlay = document.getElementById('drawer-overlay');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const panel = document.getElementById('drawer-panel');
+        backdrop.classList.add('opacity-0');
+        panel.classList.add('-translate-x-full');
+        setTimeout(() => overlay.classList.add('hidden'), 240);
+      }
+
+      function handleEditorInput() {
+        const file = getActiveFile();
+        if (!file) return;
+        const editorEl = document.getElementById('code-editor');
+        file.content = editorEl.value;
+        updateEditorMetricsAndGutter();
+        scheduleAutoSave();
+
+        if (state.view === 'preview' || state.view === 'split') {
+          clearTimeout(state.previewTimeout);
+          state.previewTimeout = setTimeout(updateLivePreview, 180);
+        }
+      }
+
+      function wireEventListeners() {
+        const editorEl = document.getElementById('code-editor');
+        const gutterEl = document.getElementById('line-gutter');
+        const filenameInput = document.getElementById('input-filename');
+
+        // Editor typing & synchronized gutter scroll
+        editorEl.addEventListener('input', handleEditorInput);
+        editorEl.addEventListener('scroll', () => {
+          gutterEl.scrollTop = editorEl.scrollTop;
+        });
+
+        // Tab key indentation in editor
+        editorEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            insertTextAtCursor('  ', 0);
+          }
+        });
+
+        // Editable filename in header
+        filenameInput.addEventListener('change', async () => {
+          const file = getActiveFile();
+          if (!file) return;
+          const cleanName = filenameInput.value.trim() || 'untitled.md';
+          filenameInput.value = cleanName;
+          file.name = cleanName;
+          file.language = detectLanguageFromFilename(cleanName, file.content);
+          updateLanguageUI(file.language);
+          updateLivePreview();
+          await dbPutFile(file);
+          renderWorkspaceFileList();
+        });
+
+        // Language mode pills
+        document.querySelectorAll('.lang-pill').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const file = getActiveFile();
+            if (!file) return;
+            const newLang = btn.dataset.lang;
+            file.language = newLang;
+
+            // Update extension if current extension doesn't match
+            const baseName = file.name.replace(/\.(md|markdown|tex|latex|html|htm|txt)$/i, '');
+            file.name = baseName + getExtensionForLanguage(newLang);
+            filenameInput.value = file.name;
+
+            updateLanguageUI(newLang);
+            updateLivePreview();
+            await dbPutFile(file);
+            renderWorkspaceFileList();
+          });
+        });
+
+        // View mode segmented pills
+        document.querySelectorAll('.view-pill').forEach((btn) => {
+          btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+        });
+
+        // Word wrap toggle
+        document.getElementById('btn-toggle-wrap').addEventListener('click', () => {
+          state.wrapLines = !state.wrapLines;
+          editorEl.classList.toggle('wrap-lines', state.wrapLines);
+          showToast(state.wrapLines ? 'Word wrap enabled' : 'Horizontal scroll enabled', 'info');
+        });
+
+        // Theme cycle button
+        document.getElementById('btn-theme-cycle').addEventListener('click', cycleTheme);
+
+        // Share button
+        document.getElementById('btn-share-doc').addEventListener('click', shareCurrentDocument);
+
+        // Refresh preview button
+        document.getElementById('btn-refresh-preview').addEventListener('click', () => {
+          updateLivePreview();
+          showToast('Preview refreshed', 'info');
+        });
+
+        // Drawer open/close
+        document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
+        document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+        document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+
+        // Open & Save File System buttons
+        document.getElementById('btn-quick-open-disk').addEventListener('click', openDeviceFile);
+        document.getElementById('btn-drawer-open-device').addEventListener('click', openDeviceFile);
+        document.getElementById('btn-quick-save-disk').addEventListener('click', () => saveFileToDevice(false));
+        document.getElementById('btn-drawer-save-as').addEventListener('click', () => saveFileToDevice(true));
+
+        // Fallback file input handler
+        document.getElementById('fallback-file-input').addEventListener('change', async (e) => {
+          const picked = e.target.files && e.target.files[0];
+          if (!picked) return;
+          const content = await picked.text();
+          const newDoc = createFileObject({
+            name: picked.name,
+            content,
+            language: detectLanguageFromFilename(picked.name, content)
+          });
+          await dbPutFile(newDoc);
+          state.files.unshift(newDoc);
+          await setActiveFile(newDoc.id);
+          closeDrawer();
+          showToast(`Opened "${picked.name}"`, 'success');
+        });
+
+        // New file button
+        document.getElementById('btn-new-file').addEventListener('click', async () => {
+          const active = getActiveFile();
+          const lang = active ? active.language : 'markdown';
+          const ext = getExtensionForLanguage(lang);
+          const count = state.files.length + 1;
+          const newDoc = createFileObject({
+            name: `document_${count}${ext}`,
+            content: '',
+            language: lang
+          });
+          await dbPutFile(newDoc);
+          state.files.unshift(newDoc);
+          await setActiveFile(newDoc.id);
+          closeDrawer();
+          showToast(`Created "${newDoc.name}"`, 'success');
+        });
+
+        // Templates modal
+        const templatesModal = document.getElementById('modal-templates');
+        document.getElementById('btn-load-templates').addEventListener('click', () => {
+          closeDrawer();
+          templatesModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-templates').addEventListener('click', () => {
+          templatesModal.classList.add('hidden');
+        });
+        document.querySelectorAll('.template-choice').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const tplKey = btn.dataset.template;
+            const tpl = STARTER_TEMPLATES[tplKey];
+            if (!tpl) return;
+            const newDoc = createFileObject({
+              name: tpl.name.replace('.', `_${Date.now().toString().slice(-3)}.`),
+              content: tpl.content,
+              language: tpl.language
+            });
+            await dbPutFile(newDoc);
+            state.files.unshift(newDoc);
+            await setActiveFile(newDoc.id);
+            templatesModal.classList.add('hidden');
+            showToast(`Loaded ${tpl.language.toUpperCase()} template`, 'success');
+          });
+        });
+
+        // PWA Diagnostics modal
+        const pwaModal = document.getElementById('modal-pwa');
+        const openPwaModal = () => {
+          closeDrawer();
+          pwaModal.classList.remove('hidden');
+        };
+        document.getElementById('btn-pwa-info').addEventListener('click', openPwaModal);
+        document.getElementById('btn-drawer-pwa-modal').addEventListener('click', openPwaModal);
+        document.getElementById('btn-close-pwa-modal').addEventListener('click', () => pwaModal.classList.add('hidden'));
+        document.getElementById('btn-done-pwa-modal').addEventListener('click', () => pwaModal.classList.add('hidden'));
+
+        // Simulate Web Share Target payload for instant testing
+        document.getElementById('btn-simulate-share-target').addEventListener('click', async () => {
+          pwaModal.classList.add('hidden');
+          await ingestIncomingSharedContent({
+            fileName: 'shared_from_mobile.md',
+            fileContent: `# Shared Payload Received!\n\nThis note was received via the **Web Share Target** pipeline at ${new Date().toLocaleTimeString()}.\n\n$$\\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}$$`
+          });
+          setViewMode('preview');
+        });
+
+        // PWA Install Prompt (`beforeinstallprompt`)
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredInstallPrompt = e;
+          const installBtn = document.getElementById('btn-install-pwa');
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('flex');
+        });
+
+        document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+          if (!state.deferredInstallPrompt) return;
+          state.deferredInstallPrompt.prompt();
+          const { outcome } = await state.deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('Installing TexMark Studio...', 'success');
+          }
+          state.deferredInstallPrompt = null;
+          document.getElementById('btn-install-pwa').classList.add('hidden');
+        });
+
+        // Keyboard shortcuts (Ctrl/Cmd + S)
+        window.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            saveFileToDevice(false);
+          }
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         11. APPLICATION BOOTSTRAP
+         ------------------------------------------------------------------- */
+      async function initApp() {
+        applyTheme(state.theme);
+        setupDynamicManifest();
+        registerInlineServiceWorker();
+
+        // Update File System Access API diagnostic badges
+        const hasFSA = 'showOpenFilePicker' in window;
+        const fsaDiag = document.getElementById('diag-fsa-status');
+        const fsaDrawer = document.getElementById('fsa-support-indicator');
+        if (fsaDiag) fsaDiag.textContent = hasFSA ? 'Native Supported' : 'Mobile Fallback';
+        if (fsaDrawer) {
+          fsaDrawer.innerHTML = `<i data-lucide="cpu" class="w-3.5 h-3.5"></i><span>${
+            hasFSA ? 'FS Access API Ready' : 'IndexedDB + File Picker'
+          }</span>`;
+        }
+
+        // Load existing IndexedDB workspace or seed initial templates
+        let existingFiles = await dbGetAllFiles();
+        if (existingFiles.length === 0) {
+          const mdDoc = createFileObject(STARTER_TEMPLATES.markdown);
+          const texDoc = createFileObject(STARTER_TEMPLATES.latex);
+          const htmlDoc = createFileObject(STARTER_TEMPLATES.html);
+          await dbPutFile(htmlDoc);
+          await dbPutFile(texDoc);
+          await dbPutFile(mdDoc);
+          existingFiles = [mdDoc, texDoc, htmlDoc];
+        }
+
+        state.files = existingFiles;
+        const savedActiveId = localStorage.getItem('texmark_active_file');
+        const initialId = state.files.some((f) => f.id === savedActiveId) ? savedActiveId : state.files[0].id;
+
+        wireEventListeners();
+        await setActiveFile(initialId);
+        await checkAllIncomingShareChannels();
+
+        // Initialize all Lucide icons
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', initApp);
+    })();
+  </script>
+</body>
+</html>
