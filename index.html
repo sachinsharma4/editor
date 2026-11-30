@@ -1161,7 +1161,7 @@ $$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\x
         
 
         try {
-          const reg = await navigator.serviceWorker.register("./service_worker.js);
+          const reg = await navigator.serviceWorker.register("./service_worker.js");
           state.swStatus = 'Active SW';
           if (swBadge) swBadge.textContent = 'Registered';
           if (swDetail) {
@@ -2282,7 +2282,6 @@ $$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\x
          ------------------------------------------------------------------- */
       async function initApp() {
         applyTheme(state.theme);
-        setupDynamicManifest();
         registerInlineServiceWorker();
 
         // Update File System Access API diagnostic badges
