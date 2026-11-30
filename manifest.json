@@ -1,5 +1,5 @@
 
-
+{
 name: 'TexMark Studio HTML, LaTeX & Markdown Editor',
 short_name: 'TexMark',
 description: 'Offline-first PWA editor for Markdown, LaTeX, and HTML with live preview and File System Access.',
