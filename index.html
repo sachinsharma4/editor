@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#F8FAFC" id="meta-theme-color" />
+  <meta name="theme-color" content="#0B0F19" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="Mobile-first offline PWA editor for HTML, LaTeX, and Markdown with live preview, File System Access API, IndexedDB vault, and Web Share Target." />
@@ -1803,6 +1803,22 @@ $$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\x
         applyTheme(next);
         const names = {  night: 'Night Mode', sepia: 'Eye Comfort (Sepia)', day: 'Day Mode'};
         showToast(`Theme: ${names[next]}`, 'info');
+        
+  const root = document.documentElement;
+  const color = getComputedStyle(root).getPropertyValue('--bg-app').trim();
+  let meta = document.querySelector('meta[name="theme-color"]');
+
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.appendChild(meta);
+  }
+
+  if (color) {
+    meta.setAttribute('content', color);
+  }
+
+
       }
 
       function updateLanguageUI(lang) {
