@@ -1780,18 +1780,19 @@ $$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\x
         const iconEl = document.getElementById('theme-icon');
         const labelEl = document.getElementById('theme-label');
 
-        if (themeName === 'night') {
-          metaTheme.setAttribute('content', '#0B0F19');
-          iconEl.setAttribute('data-lucide', 'moon');
-          labelEl.textContent = 'Night';
+        if (themeName === 'day') {
+          metaTheme.setAttribute('content', '#F8FAFC');
+          iconEl.setAttribute('data-lucide', 'sun');
+          labelEl.textContent = 'Day';
+          
         } else if (themeName === 'sepia') {
           metaTheme.setAttribute('content', '#F4ECD8');
           iconEl.setAttribute('data-lucide', 'glasses');
           labelEl.textContent = 'Eye Comfort';
         } else {
-          metaTheme.setAttribute('content', '#F8FAFC');
-          iconEl.setAttribute('data-lucide', 'sun');
-          labelEl.textContent = 'Day';
+          metaTheme.setAttribute('content', '#0B0F19');
+          iconEl.setAttribute('data-lucide', 'moon');
+          labelEl.textContent = 'Night';
         }
 
         if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('btn-theme-cycle')] });
