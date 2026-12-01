@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#000000",
-  "theme_color": "#4F46E5",
+  "theme_color": "#0B0F19",
   "icons": [
     {
       "src": "./launchericon-48x48.png",
