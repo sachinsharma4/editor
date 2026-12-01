@@ -1804,19 +1804,7 @@ $$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\x
         const names = {  night: 'Night Mode', sepia: 'Eye Comfort (Sepia)', day: 'Day Mode'};
         showToast(`Theme: ${names[next]}`, 'info');
         
-  const root = document.documentElement;
-  const color = getComputedStyle(root).getPropertyValue('--bg-app').trim();
-  let meta = document.querySelector('meta[name="theme-color"]');
-
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.name = 'theme-color';
-    document.head.appendChild(meta);
-  }
-
-  if (color) {
-    meta.setAttribute('content', color);
-  }
+  
 
 
       }
