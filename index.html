@@ -412,8 +412,8 @@
           class="p-2.5 rounded-xl pill-inactive transition flex items-center gap-1.5"
           title="Theme: Day / Night / Eye Comfort"
         >
-          <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
-          <span id="theme-label" class="hidden md:inline text-xs font-medium">Day</span>
+          <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+          <span id="theme-label" class="hidden md:inline text-xs font-medium">Night</span>
         </button>
 
         <button
@@ -1798,10 +1798,10 @@ $$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\x
       }
 
       function cycleTheme() {
-        const order = ['day', 'night', 'sepia'];
+        const order = ['night', 'sepia', 'day'];
         const next = order[(order.indexOf(state.theme) + 1) % order.length];
         applyTheme(next);
-        const names = { day: 'Day Mode', night: 'Night Mode', sepia: 'Eye Comfort (Sepia)' };
+        const names = {  night: 'Night Mode', sepia: 'Eye Comfort (Sepia)', day: 'Day Mode'};
         showToast(`Theme: ${names[next]}`, 'info');
       }
 
