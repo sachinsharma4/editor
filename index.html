@@ -1338,7 +1338,16 @@ $$f(x) = \\int_{-\\infty}^{\\infty} \\hat{f}(\\xi)\\, e^{2\\pi i x \\xi}\\, d\\x
         const rawHtml = window.marked
           ? marked.parse(withMath, { breaks: true, gfm: true })
           : `<pre>${escapeHtml(source)}</pre>`;
-        return window.DOMPurify ? DOMPurify.sanitize(rawHtml) : rawHtml;
+        return window.DOMPurify ? DOMPurify.sanitize(rawHtml, {
+      ADD_TAGS: ['script'],
+      ADD_ATTR: ['type'],
+      uponSanitizeElement(node, data) {
+        if (data.tagName === 'script' && node.getAttribute('type') !== 'text/tikz') {
+          node.parentNode?.removeChild(node);
+        }
+      },
+    })
+  : rawHtml;
       }
 
       function renderLatexDocumentPreview(source) {
