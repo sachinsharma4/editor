@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0F19" id="meta-theme-color" />
   <title>DevMark Studio</title>
-
+ 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
+ 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -18,8 +19,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-css.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.58.0/min/vs/loader.min.js"></script>
-
+ 
   <style>
     :root, [data-theme="night"] {
       --bg-app: #0B0F19;
@@ -41,7 +41,7 @@
       --preview-bg: #131A2A;
       --code-bg: #1B2438;
     }
-
+ 
     [data-theme="day"] {
       --bg-app: #F8FAFC;
       --bg-surface: #FFFFFF;
@@ -62,7 +62,7 @@
       --preview-bg: #FFFFFF;
       --code-bg: #F1F5F9;
     }
-
+ 
     [data-theme="sepia"] {
       --bg-app: #F4ECD8;
       --bg-surface: #FAF4E6;
@@ -83,9 +83,9 @@
       --preview-bg: #FAF4E6;
       --code-bg: #EDE2C8;
     }
-
+ 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
+ 
     html, body {
       height: 100%;
       margin: 0;
@@ -95,7 +95,7 @@
       color: var(--text-primary);
       overflow: hidden;
     }
-
+ 
     .app-shell {
       position: fixed;
       top: 0;
@@ -113,22 +113,22 @@
     .theme-text { color: var(--text-primary); }
     .theme-text-secondary { color: var(--text-secondary); }
     .theme-text-muted { color: var(--text-muted); }
-
+ 
     .btn-accent { background: var(--accent); color: var(--accent-text); }
     .btn-accent:hover { background: var(--accent-hover); }
     .pill-active { background: var(--accent); color: var(--accent-text); }
     .pill-inactive { color: var(--text-secondary); }
     .pill-inactive:hover { background: var(--accent-soft); color: var(--text-primary); }
-
+ 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
+ 
     .arrow-key-btn {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
-
+ 
     /* Generous touch target & padding for Monaco fold chevrons */
     .monaco-editor .margin-view-overlays .folding,
     .monaco-editor .margin-view-overlays .folding-expanded,
@@ -153,7 +153,7 @@
       font-size: 18px !important;
       color: var(--text-secondary) !important;
     }
-
+ 
     .prose-render {
       background: var(--preview-bg);
       color: var(--text-primary);
@@ -180,13 +180,13 @@
         <button id="btn-open-drawer" type="button" class="p-2 rounded-xl pill-inactive shrink-0" title="Explorer & Tools">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
-
+ 
         <div class="flex items-center gap-1.5 min-w-0 flex-1 theme-elevated px-2.5 py-1.5 rounded-xl border theme-border">
           <i id="active-file-icon" data-lucide="file-code-2" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
           <input id="input-filename" type="text" value="index.html" aria-label="Filename" class="bg-transparent theme-text font-medium text-sm w-full min-w-0 focus:outline-none truncate" />
         </div>
       </div>
-
+ 
       <!-- SINGLE COLLAPSED TOGGLE BUTTON (EDITOR <-> PREVIEW) -->
       <button
         id="btn-toggle-preview"
@@ -196,12 +196,12 @@
         <i id="toggle-preview-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
         <span id="toggle-preview-label">Preview</span>
       </button>
-
+ 
       <button id="btn-theme-cycle" type="button" class="p-2 rounded-xl pill-inactive shrink-0" title="Switch Theme">
         <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
       </button>
     </header>
-
+ 
     <!-- COMPACT ACTION TOOLBAR -->
     <div class="theme-elevated theme-border border-b px-2 py-1.5 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar shrink-0">
       <div class="flex items-center gap-1 shrink-0">
@@ -224,14 +224,14 @@
           <i data-lucide="search" class="w-3.5 h-3.5"></i><span>Find</span>
         </button>
       </div>
-
+ 
       <div class="flex items-center gap-1 shrink-0 theme-surface border theme-border rounded-lg px-1 py-0.5">
         <button id="btn-zoom-out" type="button" class="p-1 rounded"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
         <span id="zoom-level-label" class="text-[11px] font-mono px-1 select-none">15px</span>
         <button id="btn-zoom-in" type="button" class="p-1 rounded"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
       </div>
     </div>
-
+ 
     <!-- FIND & REPLACE BAR -->
     <div id="find-replace-bar" class="hidden theme-surface theme-border border-b px-2.5 py-2 flex flex-wrap items-center gap-1.5 shrink-0">
       <div class="flex items-center gap-1 flex-1 min-w-[140px]">
@@ -248,18 +248,19 @@
         <button id="btn-close-find" type="button" class="p-1 rounded-lg pill-inactive"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
     </div>
-
+ 
     <!-- MAIN WORKSPACE -->
     <main class="flex-1 flex min-h-0 overflow-hidden relative">
       <!-- CODE EDITOR PANE -->
       <section id="pane-editor" class="flex-1 flex flex-col min-w-0 min-h-0 h-full">
         <div id="monaco-editor-host" class="flex-1 w-full h-full min-w-0 min-h-0 overflow-hidden"></div>
       </section>
-
+ 
       <!-- LIVE PREVIEW PANE -->
       <section id="pane-preview" class="hidden flex-1 flex-col min-w-0 min-h-0 h-full overflow-hidden">
         <div class="theme-elevated theme-border border-b px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
           <span id="preview-mode-label" class="font-medium theme-text-secondary truncate">Preview</span>
+          <button id="btn-devtools" type="button" class="ml-auto mr-1 px-2.5 py-1 rounded-lg pill-inactive font-medium">DevTools</button>
           <button id="btn-refresh-preview" type="button" class="px-2.5 py-1 rounded-lg pill-inactive flex items-center gap-1 font-medium">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Reload</span>
           </button>
@@ -268,7 +269,7 @@
         <iframe id="html-preview-frame" title="Sandbox Preview" sandbox="allow-scripts allow-modals allow-forms" class="hidden flex-1 w-full h-full border-0 bg-white"></iframe>
       </section>
     </main>
-
+ 
     <!-- BOTTOM BAR: COPY + PASTE + ARROW KEYS TO SELECT (WITH HOLD-TO-REPEAT) -->
     <footer id="bottom-action-bar" class="theme-surface theme-border border-t px-2 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -299,7 +300,7 @@
           <span>All</span>
         </button>
       </div>
-
+ 
       <div class="flex items-center gap-1 font-mono text-sm shrink-0">
         <button type="button" data-move="left" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Select Left">←</button>
         <button type="button" data-move="down" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Select Down">↓</button>
@@ -308,7 +309,7 @@
       </div>
     </footer>
   </div>
-
+ 
   <!-- SLIDE-OUT DRAWER: FILES, CONSOLE, GIT, FETCH, VSCODIUM PLUGINS -->
   <div id="drawer-overlay" class="fixed inset-0 z-40 hidden">
     <div id="drawer-backdrop" class="fixed inset-0 bg-black/50"></div>
@@ -321,7 +322,7 @@
         </div>
         <button id="btn-close-drawer" type="button" class="p-1.5 rounded-lg pill-inactive"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-
+ 
       <!-- Drawer Tabs -->
       <div class="p-1.5 theme-elevated theme-border border-b grid grid-cols-5 gap-1 text-[11px] font-semibold">
         <button type="button" data-dtab="files" class="drawer-tab py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 pill-active">
@@ -341,7 +342,7 @@
           <i data-lucide="blocks" class="w-3.5 h-3.5"></i><span>Plugins</span>
         </button>
       </div>
-
+ 
       <!-- TAB 1: FILES & FOLDERS -->
       <div id="dpanel-files" class="flex-1 flex flex-col min-h-0 overflow-hidden">
         <div class="p-2.5 theme-border border-b flex items-center gap-1.5">
@@ -357,7 +358,7 @@
           <button id="btn-export-zip" type="button" class="py-1.5 rounded-xl btn-accent text-xs font-semibold">Export ZIP</button>
         </div>
       </div>
-
+ 
       <!-- TAB 2: CONSOLE -->
       <div id="dpanel-console" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
         <div class="p-2 theme-border border-b flex items-center justify-between">
@@ -370,7 +371,7 @@
           <button type="submit" class="px-2.5 py-1 rounded-lg btn-accent text-xs font-semibold">Eval</button>
         </form>
       </div>
-
+ 
       <!-- TAB 3: GIT -->
       <div id="dpanel-git" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
         <div id="git-terminal-output" class="flex-1 overflow-y-auto p-2.5 font-mono text-xs space-y-1 whitespace-pre-wrap" style="background: var(--bg-gutter);"></div>
@@ -380,7 +381,7 @@
           <button type="submit" class="px-2.5 py-1 rounded-lg btn-accent text-xs font-semibold">Run</button>
         </form>
       </div>
-
+ 
       <!-- TAB 4: FETCH -->
       <div id="dpanel-fetch" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-2.5 space-y-2">
         <div class="flex gap-1.5">
@@ -393,7 +394,7 @@
         <textarea id="fetch-body" rows="2" placeholder="JSON body..." class="w-full p-2 rounded-xl theme-elevated border theme-border font-mono text-xs"></textarea>
         <pre id="fetch-response-raw" class="flex-1 min-h-[140px] overflow-auto p-2.5 rounded-xl theme-elevated border theme-border font-mono text-xs whitespace-pre-wrap break-all">Ready.</pre>
       </div>
-
+ 
       <!-- TAB 5: AUTO-SUGGEST TOGGLE + VSCODIUM / OPEN VSX PLUGINS -->
       <div id="dpanel-plugins" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
         <div class="p-2.5 theme-border border-b space-y-2">
@@ -408,7 +409,7 @@
               class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 theme-surface border theme-border"
             >OFF</button>
           </div>
-
+ 
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">VSCodium / Open VSX</span>
             <span id="installed-plugin-count" class="text-[11px] font-mono px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent);">0 active</span>
@@ -423,22 +424,21 @@
             <button type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-semibold shrink-0">Search</button>
           </form>
         </div>
-
+ 
         <div id="plugin-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
       </div>
     </aside>
   </div>
-
+ 
   <input id="fallback-file-input" type="file" multiple class="hidden" />
   <input id="folder-input" type="file" webkitdirectory multiple class="hidden" />
   <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
-
+ 
   <script>
     (function () {
       'use strict';
-
-      const MONACO_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.58.0/min';
-
+ 
+ 
       const FALLBACK_SVGS = {
         'menu': '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
         'folder': '<path d="M3 6h6l2 2h10v11H3z"/>',
@@ -467,7 +467,7 @@
         'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
         'trash-2': '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>'
       };
-
+ 
       function renderIcons(root = document) {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           try { window.lucide.createIcons(); } catch (_) {}
@@ -481,7 +481,7 @@
           el.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${d}</svg>`;
         });
       }
-
+ 
       const CURATED_VSCODIUM_PLUGINS = [
         {
           id: 'esbenp.prettier-vscode',
@@ -496,7 +496,7 @@
           namespace: 'formulahendry',
           name: 'auto-close-tag',
           displayName: 'Auto Close Tag',
-          description: 'Automatically closes brackets/quotes in Monaco.',
+          description: 'Automatically closes brackets/quotes (always on in CodeMirror).',
           version: '0.5.15'
         },
         {
@@ -512,7 +512,7 @@
           namespace: 'streetsidesoftware',
           name: 'code-spell-checker',
           displayName: 'Bracket Pair Colorization',
-          description: 'Highlights matching brackets and guides in Monaco Editor.',
+          description: 'Turns on the browser’s spell checking in the editor.',
           version: '3.0.1'
         },
         {
@@ -524,7 +524,7 @@
           version: '2.9.0'
         }
       ];
-
+ 
       const STARTERS = {
         html: {
           name: 'index.html',
@@ -584,10 +584,11 @@ if (btn) {
           content: `# Notes\n\n- Tap or **hold** the bottom **arrow keys** to select text continuously.\n- Tap **All** to select everything, or **Copy** / **Paste** beside the arrows.`
         }
       };
-
+ 
       const state = {
         theme: localStorage.getItem('dm_theme') || 'night',
         view: 'editor',
+        devtools: localStorage.getItem('dm_devtools') === 'true',
         fontSize: Number(localStorage.getItem('dm_fs')) || 15,
         autoSuggest: localStorage.getItem('dm_auto_suggest') === 'true',
         selectAnchor: null,
@@ -609,16 +610,16 @@ if (btn) {
         installedPlugins: JSON.parse(localStorage.getItem('dm_plugins') || '["formulahendry.auto-close-tag","streetsidesoftware.code-spell-checker"]'),
         pluginCatalog: [...CURATED_VSCODIUM_PLUGINS]
       };
-
+ 
       const findBar = document.getElementById('find-replace-bar');
       const findInput = document.getElementById('input-find-query');
       const replaceInput = document.getElementById('input-replace-query');
-
+ 
       function handleViewportResize() {
         const shell = document.getElementById('app-shell');
         const vv = window.visualViewport;
         if (!shell) return;
-
+ 
         if (vv) {
           shell.style.height = `${vv.height}px`;
           shell.style.width = `${vv.width}px`;
@@ -628,31 +629,32 @@ if (btn) {
           shell.style.width = `${window.innerWidth}px`;
           shell.style.transform = 'translate3d(0, 0, 0)';
         }
-
+ 
         if (state.editor) {
           state.editor.layout();
           const pos = state.editor.getPosition();
           if (pos) state.editor.revealPosition(pos);
         }
       }
-
+ 
       // IndexedDB
       let db = null;
       function openDB() {
         return new Promise((resolve, reject) => {
           if (db) return resolve(db);
-          const req = indexedDB.open('DevMarkMobileDB', 1);
+          const req = indexedDB.open('DevMarkMobileDB', 2);
           req.onupgradeneeded = (e) => {
             const d = e.target.result;
             if (!d.objectStoreNames.contains('folders')) d.createObjectStore('folders', { keyPath: 'id' });
             if (!d.objectStoreNames.contains('files')) d.createObjectStore('files', { keyPath: 'id' });
+            if (!d.objectStoreNames.contains('extensions')) d.createObjectStore('extensions', { keyPath: 'id' });
             if (!d.objectStoreNames.contains('git')) d.createObjectStore('git', { keyPath: 'folderId' });
           };
           req.onsuccess = (e) => { db = e.target.result; resolve(db); };
           req.onerror = (e) => reject(e.target.error);
         });
       }
-
+ 
       const idbAll = async (store) => {
         const d = await openDB();
         return new Promise((resolve, reject) => {
@@ -661,7 +663,7 @@ if (btn) {
           r.onerror = () => reject(r.error);
         });
       };
-
+ 
       const idbPut = async (store, val) => {
         const d = await openDB();
         return new Promise((resolve, reject) => {
@@ -670,7 +672,7 @@ if (btn) {
           r.onerror = () => reject(r.error);
         });
       };
-
+ 
       const idbDel = async (store, key) => {
         const d = await openDB();
         return new Promise((resolve, reject) => {
@@ -679,7 +681,7 @@ if (btn) {
           r.onerror = () => reject(r.error);
         });
       };
-
+ 
       function toast(msg) {
         const box = document.getElementById('toast-container');
         const el = document.createElement('div');
@@ -688,7 +690,7 @@ if (btn) {
         box.appendChild(el);
         setTimeout(() => el.remove(), 1800);
       }
-
+ 
       // Extensions VS Code recognises that Monaco may not list itself
       const EXTRA_LANGS = {
         html: 'html htm xhtml vue svelte astro', css: 'css', javascript: 'js mjs cjs jsx', typescript: 'ts tsx mts cts',
@@ -696,7 +698,7 @@ if (btn) {
         xml: 'xml svg xsd xsl plist csproj', yaml: 'yml yaml', ini: 'ini cfg conf toml properties env editorconfig gitconfig',
         shell: 'sh bash zsh fish', python: 'py pyw', cpp: 'cpp cc cxx hpp hh ino', c: 'c h'
       };
-
+ 
       function detectLang(name, content = '') {
         const base = (name || '').toLowerCase().split('/').pop();
         const ext = base.includes('.') ? base.split('.').pop() : '';
@@ -712,7 +714,7 @@ if (btn) {
         if (t.startsWith('<!DOCTYPE') || t.startsWith('<html')) return 'html';
         return 'plaintext';
       }
-
+ 
       const MIME = {
         png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', jpe: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
         avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon', svg: 'image/svg+xml',
@@ -723,7 +725,7 @@ if (btn) {
       const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
       const fileData = (f) => f.raw || f.content || '';
       const snapshot = () => Object.fromEntries(folderFiles().map((f) => [f.name, f.binary ? `binary:${f.raw.length}:${f.id}` : f.content]));
-
+ 
       // Text stays editable; binary is kept byte-for-byte. Unedited text also keeps its original bytes.
       function decodeBytes(bytes) {
         let enc = 'utf-8';
@@ -732,23 +734,23 @@ if (btn) {
         else if (bytes.subarray(0, 8000).includes(0)) return { binary: true, content: '' };
         return { binary: false, content: new TextDecoder(enc).decode(bytes) };
       }
-
+ 
       function uniqueName(name, taken) {
         let out = name, i = 2;
         while (taken.has(out)) out = name.replace(/(\.[^./]*)?$/, (ext) => ` (${i})${ext}`), i++;
         taken.add(out);
         return out;
       }
-
+ 
       const safePath = (p) => p.replace(/\\/g, '/').split('/').filter((x) => x && x !== '.' && x !== '..').join('/') || 'untitled';
-
+ 
       async function addFolder(name) {
         const fld = { id: 'fld_' + Date.now() + Math.random().toString(36).slice(2, 5), name };
         await idbPut('folders', fld);
         state.folders.push(fld);
         return fld;
       }
-
+ 
       async function storeEntries(entries, folderId) {
         const taken = new Set(state.files.filter((x) => x.folderId === folderId).map((x) => x.name));
         let first = null;
@@ -763,9 +765,9 @@ if (btn) {
         }
         return first;
       }
-
+ 
       const skipEntry = (p) => /(^|\/)(__MACOSX|\.git|node_modules)\/|(^|\/)\.DS_Store$/.test(p);
-
+ 
       async function importFiles(fileList, isFolder) {
         const files = Array.from(fileList || []);
         if (!files.length) return;
@@ -801,7 +803,7 @@ if (btn) {
           toast(`Import failed: ${err.message}`);
         }
       }
-
+ 
       function saveBlob(blob, name) {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -810,7 +812,7 @@ if (btn) {
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         toast(`Saved ${name}`);
       }
-
+ 
       async function exportZip() {
         const folder = activeFolder();
         if (!folder || !window.JSZip) return toast('ZIP library unavailable');
@@ -822,7 +824,7 @@ if (btn) {
           toast(`Export failed: ${err.message}`);
         }
       }
-
+ 
       // Resolve a relative link from the current file to a file in the project
       function findLinked(from, href) {
         try {
@@ -831,14 +833,14 @@ if (btn) {
           return folderFiles().find((x) => x.name === path);
         } catch (_) { return null; }
       }
-
+ 
       function dataUrl(f) {
         const bytes = f.raw || new TextEncoder().encode(f.content);
         let bin = '';
         for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
         return `data:${mimeOf(f.name)};base64,${btoa(bin)}`;
       }
-
+ 
       function renderNotebook(src) {
         const nb = JSON.parse(src);
         const join = (v) => [].concat(v || []).join('');
@@ -848,25 +850,25 @@ if (btn) {
           return `<pre><code>${esc(join(c.source))}</code></pre>${out ? `<pre>${esc(out)}</pre>` : ''}`;
         }).join('');
       }
-
+ 
       function extForLang(lang) {
         return { html: '.html', css: '.css', javascript: '.js', json: '.json', markdown: '.md' }[lang] || '.txt';
       }
-
+ 
       function activeFolder() {
         return state.folders.find((f) => f.id === state.activeFolderId) || state.folders[0] || null;
       }
-
+ 
       function folderFiles() {
         const f = activeFolder();
         if (!f) return [];
         return state.files.filter((x) => x.folderId === f.id).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       }
-
+ 
       function activeFile() {
         return state.files.find((x) => x.id === state.activeFileId) || null;
       }
-
+ 
       function makeFile({ name, content = '', language, folderId }) {
         const lang = language || detectLang(name, content);
         return {
@@ -878,19 +880,19 @@ if (btn) {
           updatedAt: Date.now()
         };
       }
-
+ 
       /* -------------------------------------------------------------------
          EMMET COMPLETION ENGINE (HTML & CSS)
          ------------------------------------------------------------------- */
       const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
-
+ 
       function expandHtmlEmmetSnippet(abbr) {
         if (!abbr) return null;
         if (abbr === '!') {
           return '<!DOCTYPE html>\n<html lang="en">\n<head>\n\t<meta charset="UTF-8" />\n\t<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n\t<title>${1:Document}</title>\n</head>\n<body>\n\t$0\n</body>\n</html>';
         }
         if (!/^[a-zA-Z.#][a-zA-Z0-9.#>+*$:\-_[\]="'{}]*$/.test(abbr)) return null;
-
+ 
         let tabIndex = 1;
         function parseSegment(seg) {
           let count = 1;
@@ -918,7 +920,7 @@ if (btn) {
           });
           const tag = seg || 'div';
           if (!/^[a-zA-Z][a-zA-Z0-9\-]*$/.test(tag)) return null;
-
+ 
           const out = [];
           for (let i = 1; i <= count; i++) {
             const idx = String(i);
@@ -934,7 +936,7 @@ if (btn) {
           }
           return out;
         }
-
+ 
         const levels = abbr.split('>');
         let nested = '';
         for (let l = levels.length - 1; l >= 0; l--) {
@@ -958,7 +960,7 @@ if (btn) {
         }
         return nested;
       }
-
+ 
       const CSS_EMMET_SNIPPETS = {
         df: 'display: flex;',
         dg: 'display: grid;',
@@ -977,11 +979,11 @@ if (btn) {
         tac: 'text-align: center;',
         curp: 'cursor: pointer;'
       };
-
+ 
       function registerEmmetProviders(m) {
         const Kind = m.languages.CompletionItemKind;
         const Rule = m.languages.CompletionItemInsertTextRule.InsertAsSnippet;
-
+ 
         m.languages.registerCompletionItemProvider('html', {
           triggerCharacters: ['!', '.', '#', '>', '+', '*'],
           provideCompletionItems(model, position) {
@@ -991,7 +993,7 @@ if (btn) {
               endLineNumber: position.lineNumber,
               endColumn: position.column
             });
-
+ 
             const suggestions = [];
             const emmetMatch = lineBefore.match(/(?:^|[\s>])([a-zA-Z.#!][a-zA-Z0-9.#>+*$:\-_[\]="'{}]*)$/);
             if (emmetMatch) {
@@ -1015,7 +1017,7 @@ if (btn) {
                 });
               }
             }
-
+ 
             const word = model.getWordUntilPosition(position);
             const wordRange = {
               startLineNumber: position.lineNumber,
@@ -1036,11 +1038,11 @@ if (btn) {
                 });
               }
             });
-
+ 
             return { suggestions };
           }
         });
-
+ 
         m.languages.registerCompletionItemProvider('css', {
           provideCompletionItems(model, position) {
             const word = model.getWordUntilPosition(position);
@@ -1063,7 +1065,7 @@ if (btn) {
           }
         });
       }
-
+ 
       /* -------------------------------------------------------------------
          AUTO-SUGGEST TOGGLE & VSCODIUM / OPEN VSX PLUGINS
          ------------------------------------------------------------------- */
@@ -1082,11 +1084,11 @@ if (btn) {
           btn.classList.toggle('theme-border', !state.autoSuggest);
         }
       }
-
+ 
       function isPluginEnabled(id) {
         return state.installedPlugins.includes(id);
       }
-
+ 
       function applyPluginEffects() {
         if (!state.editor) return;
         const autoClose = isPluginEnabled('formulahendry.auto-close-tag');
@@ -1098,9 +1100,123 @@ if (btn) {
           guides: { bracketPairs: bracketGuides }
         });
       }
-
-      function togglePluginInstall(pluginId) {
-        if (isPluginEnabled(pluginId)) {
+ 
+      /* Real Open VSX installs: themes and snippets only (no extension code is run) */
+      const BUILTIN_PLUGINS = ['formulahendry.auto-close-tag', 'streetsidesoftware.code-spell-checker'];
+      const extData = {};
+      const extHooks = {};
+      const LANG_ALIAS = { javascriptreact: 'javascript', typescriptreact: 'typescript', jsonc: 'json', shellscript: 'shell' };
+ 
+      const parseJsonc = (t) => JSON.parse(t
+        .replace(/^\uFEFF/, '')
+        .replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str || '')
+        .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (m, str) => str || ''));
+ 
+      async function readVsix(zip, path) {
+        const clean = new URL(path, 'http://v/extension/').pathname.slice(1);
+        const entry = zip.file(decodeURIComponent(clean));
+        if (!entry) throw new Error('Missing ' + path);
+        return parseJsonc(await entry.async('string'));
+      }
+ 
+      async function readTheme(zip, path, depth = 0) {
+        const t = await readVsix(zip, path);
+        if (!t.include || depth > 3) return t;
+        const base = await readTheme(zip, new URL(t.include, new URL(path, 'http://v/extension/')).pathname.replace('/extension/', ''), depth + 1);
+        return { colors: { ...base.colors, ...t.colors }, tokenColors: [...(base.tokenColors || []), ...(Array.isArray(t.tokenColors) ? t.tokenColors : [])] };
+      }
+ 
+      async function downloadExtension(id) {
+        const [ns, name] = id.split('.');
+        const meta = await (await fetch(`https://open-vsx.org/api/${ns}/${name}`)).json();
+        if (!meta.files?.download) throw new Error('No download available');
+        const res = await fetch(meta.files.download);
+        if (!res.ok) throw new Error('Download failed');
+        const zip = await JSZip.loadAsync(await res.arrayBuffer());
+        const c = (await readVsix(zip, 'package.json')).contributes || {};
+        const ext = { id, themes: [], snippets: [] };
+        for (const t of c.themes || []) {
+          try { ext.themes.push({ uiTheme: t.uiTheme, data: await readTheme(zip, t.path) }); } catch (_) {}
+        }
+        for (const sn of c.snippets || []) {
+          try { ext.snippets.push({ language: sn.language, data: await readVsix(zip, sn.path) }); } catch (_) {}
+        }
+        if (!ext.themes.length && !ext.snippets.length) throw new Error('No themes or snippets. This one needs real VS Code.');
+        return ext;
+      }
+ 
+      const themeId = (id, i) => `ext-${id.replace(/[^a-z0-9]/gi, '-')}-${i}`;
+ 
+      function activateExtension(ext) {
+        const m = state.monaco;
+        extData[ext.id] = ext;
+        if (!m) return;
+        const hex = (v) => typeof v === 'string' && /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v);
+        ext.themes.forEach((t, i) => {
+          const rules = [];
+          (t.data.tokenColors || []).forEach((r) => {
+            const fg = r.settings?.foreground;
+            if (!hex(fg)) return;
+            [].concat(r.scope || []).flatMap((x) => x.split(',')).forEach((scope) => {
+              const token = scope.trim().replace('constant.numeric', 'number').replace('entity.name.tag', 'tag')
+                .replace('entity.other.attribute-name', 'attribute.name').replace('entity.name.type', 'type');
+              rules.push({ token, foreground: fg.slice(1, 7), fontStyle: r.settings.fontStyle });
+            });
+          });
+          const colors = Object.fromEntries(Object.entries(t.data.colors || {}).filter(([, v]) => hex(v)));
+          m.editor.defineTheme(themeId(ext.id, i), { base: t.uiTheme === 'vs' ? 'vs' : t.uiTheme === 'hc-black' ? 'hc-black' : 'vs-dark', inherit: true, rules, colors });
+        });
+        extHooks[ext.id] = ext.snippets.flatMap((sn) => {
+          const langs = sn.language ? [LANG_ALIAS[sn.language] || sn.language] : m.languages.getLanguages().map((l) => l.id);
+          return langs.map((lang) => m.languages.registerCompletionItemProvider(lang, {
+            provideCompletionItems(model, position) {
+              const w = model.getWordUntilPosition(position);
+              const range = new m.Range(position.lineNumber, w.startColumn, position.lineNumber, w.endColumn);
+              return { suggestions: Object.entries(sn.data).flatMap(([label, v]) => [].concat(v.prefix || []).map((prefix) => ({
+                label: prefix, detail: label, filterText: prefix, range,
+                kind: m.languages.CompletionItemKind.Snippet,
+                insertText: [].concat(v.body).join('\n'),
+                insertTextRules: m.languages.CompletionItemInsertTextRule.InsertAsSnippet
+              }))) };
+            }
+          }));
+        });
+      }
+ 
+      function useExtTheme(name) {
+        if (name) localStorage.setItem('dm_ext_theme', name);
+        else localStorage.removeItem('dm_ext_theme');
+        state.monaco?.editor.setTheme(monacoThemeName());
+      }
+ 
+      async function loadExtensions() {
+        for (const ext of await idbAll('extensions')) {
+          try { activateExtension(ext); } catch (_) {}
+        }
+        state.installedPlugins = state.installedPlugins.filter((id) => BUILTIN_PLUGINS.includes(id) || extData[id]);
+        localStorage.setItem('dm_plugins', JSON.stringify(state.installedPlugins));
+        state.monaco?.editor.setTheme(monacoThemeName());
+        renderPluginList();
+      }
+ 
+      async function togglePluginInstall(pluginId) {
+        if (!isPluginEnabled(pluginId) && !BUILTIN_PLUGINS.includes(pluginId)) {
+          if (!state.monaco) return toast('Editor not ready');
+          toast('Downloading...');
+          try {
+            const ext = await downloadExtension(pluginId);
+            activateExtension(ext);
+            await idbPut('extensions', ext);
+            if (!isPluginEnabled(pluginId)) state.installedPlugins.push(pluginId);
+            if (ext.themes.length) useExtTheme(themeId(pluginId, 0));
+            toast(`Installed ${ext.themes.length} themes, ${ext.snippets.length} snippet files`);
+          } catch (err) { toast(err.message); }
+        } else if (isPluginEnabled(pluginId)) {
+          (extHooks[pluginId] || []).forEach((d) => d.dispose());
+          delete extHooks[pluginId];
+          delete extData[pluginId];
+          await idbDel('extensions', pluginId);
+          if ((localStorage.getItem('dm_ext_theme') || '').startsWith(themeId(pluginId, ''))) useExtTheme(null);
           state.installedPlugins = state.installedPlugins.filter((x) => x !== pluginId);
           toast('Plugin removed');
         } else {
@@ -1111,13 +1227,13 @@ if (btn) {
         applyPluginEffects();
         renderPluginList();
       }
-
+ 
       function renderPluginList() {
         const container = document.getElementById('plugin-list-container');
         const countBadge = document.getElementById('installed-plugin-count');
         if (!container) return;
         countBadge.textContent = `${state.installedPlugins.length} active`;
-
+ 
         container.innerHTML = state.pluginCatalog
           .map((p) => {
             const installed = isPluginEnabled(p.id);
@@ -1125,15 +1241,15 @@ if (btn) {
               <div class="p-2.5 rounded-xl theme-elevated border theme-border flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-bold truncate">${p.displayName || p.name}</span>
-                    ${p.version ? `<span class="text-[10px] font-mono theme-text-muted">v${p.version}</span>` : ''}
+                    <span class="text-xs font-bold truncate">${esc(p.displayName || p.name)}</span>
+                    ${p.version ? `<span class="text-[10px] font-mono theme-text-muted">v${esc(p.version)}</span>` : ''}
                   </div>
-                  <div class="text-[10px] font-mono theme-text-muted truncate">${p.id}</div>
-                  <p class="text-[11px] theme-text-secondary mt-1 line-clamp-2">${p.description || 'Open VSX extension'}</p>
+                  <div class="text-[10px] font-mono theme-text-muted truncate">${esc(p.id)}</div>
+                  <p class="text-[11px] theme-text-secondary mt-1 line-clamp-2">${esc(p.description || 'Open VSX extension')}</p>
                 </div>
                 <button
                   type="button"
-                  data-plugin-id="${p.id}"
+                  data-plugin-id="${esc(p.id)}"
                   class="plugin-toggle-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 ${
                     installed ? 'theme-surface border theme-border theme-text' : 'btn-accent'
                   }"
@@ -1142,12 +1258,12 @@ if (btn) {
             `;
           })
           .join('');
-
+ 
         container.querySelectorAll('.plugin-toggle-btn').forEach((btn) => {
           btn.onclick = () => togglePluginInstall(btn.dataset.pluginId);
         });
       }
-
+ 
       async function searchOpenVsxPlugins(query) {
         const container = document.getElementById('plugin-list-container');
         const q = query.trim();
@@ -1179,7 +1295,7 @@ if (btn) {
           toast('Showing offline VSCodium catalog');
         }
       }
-
+ 
       /* -------------------------------------------------------------------
          MONACO THEMES, SELECTION & FOLD-SAFE BACKSPACE DELETION
          ------------------------------------------------------------------- */
@@ -1199,7 +1315,7 @@ if (btn) {
             'editor.lineHighlightBackground': '#1B243888'
           }
         });
-
+ 
         m.editor.defineTheme('dm-day', {
           base: 'vs',
           inherit: true,
@@ -1215,7 +1331,7 @@ if (btn) {
             'editor.lineHighlightBackground': '#F1F5F999'
           }
         });
-
+ 
         m.editor.defineTheme('dm-sepia', {
           base: 'vs',
           inherit: true,
@@ -1232,11 +1348,13 @@ if (btn) {
           }
         });
       }
-
+ 
       function monacoThemeName() {
-        return `dm-${state.theme}`;
+        const saved = localStorage.getItem('dm_ext_theme');
+        const known = saved && Object.values(extData).some((e) => e.themes.some((_, i) => themeId(e.id, i) === saved));
+        return known ? saved : `dm-${state.theme}`;
       }
-
+ 
       function deleteRangeDirectly(range) {
         if (!state.editor || !range) return false;
         const mdl = state.editor.getModel();
@@ -1244,7 +1362,7 @@ if (btn) {
         const start = range.getStartPosition();
         const end = range.getEndPosition();
         if (start.lineNumber === end.lineNumber && start.column === end.column) return false;
-
+ 
         state.editor.pushUndoStop();
         state.editor.executeEdits('delete-folded-selection', [{ range, text: '' }]);
         state.editor.pushUndoStop();
@@ -1254,58 +1372,226 @@ if (btn) {
         state.selectAnchor = null;
         return true;
       }
-
-      function initMonaco() {
-        return new Promise((resolve) => {
-          const host = document.getElementById('monaco-editor-host');
-          if (!window.require || !host) return resolve(false);
-
-          window.MonacoEnvironment = {
-            getWorkerUrl(_id, label) {
-              let worker = `${MONACO_BASE}/vs/base/worker/workerMain.js`;
-              if (label === 'json') worker = `${MONACO_BASE}/vs/language/json/json.worker.js`;
-              else if (label === 'css') worker = `${MONACO_BASE}/vs/language/css/css.worker.js`;
-              else if (label === 'html') worker = `${MONACO_BASE}/vs/language/html/html.worker.js`;
-              else if (label === 'javascript' || label === 'typescript') worker = `${MONACO_BASE}/vs/language/typescript/ts.worker.js`;
-              const code = `self.MonacoEnvironment={baseUrl:'${MONACO_BASE}/'};importScripts('${worker}');`;
-              return URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-            }
-          };
-
-          window.require.config({ paths: { vs: `${MONACO_BASE}/vs` } });
-          window.require(['vs/editor/editor.main'], (m) => {
-            state.monaco = m;
-            registerThemes(m);
-            registerEmmetProviders(m);
-
-            const cur = activeFile();
-            const model = getModel(cur);
-            state.editor = m.editor.create(host, {
-              model,
-              theme: monacoThemeName(),
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: state.fontSize,
-              lineHeight: Math.round(state.fontSize * 1.65),
-              wordWrap: 'on',
-              automaticLayout: true,
-              minimap: { enabled: false },
-              folding: true,
-              foldingStrategy: 'auto',
-              showFoldingControls: 'always',
-              lineDecorationsWidth: 24,
-              lineNumbersMinChars: 3,
-              quickSuggestions: state.autoSuggest ? { other: true, comments: false, strings: true } : false,
-              suggestOnTriggerCharacters: state.autoSuggest,
-              tabSize: 2,
-              scrollBeyondLastLine: false
+ 
+      /* CodeMirror 6 behind the small editor interface the rest of the app uses */
+      async function loadCodeMirror() {
+        const q = '?deps=@codemirror/state@6.5.2,@codemirror/view@6.36.4,@codemirror/language@6.11.0,@codemirror/commands@6.8.0,@codemirror/autocomplete@6.18.6,@lezer/highlight@1.2.1';
+        const get = (p) => import(`https://esm.sh/${p}${q}`);
+        const [cm, S, V, L, C, A, D, H] = await Promise.all(['codemirror@6.0.1', '@codemirror/state@6.5.2', '@codemirror/view@6.36.4',
+          '@codemirror/language@6.11.0', '@codemirror/commands@6.8.0', '@codemirror/autocomplete@6.18.6',
+          '@codemirror/language-data@6.5.1', '@lezer/highlight@1.2.1'].map(get));
+        const { EditorState, EditorSelection, Compartment } = S, { EditorView } = V, t = H.tags;
+        const langC = new Compartment(), themeC = new Compartment(), optC = new Compartment();
+        const themes = {}, providers = [], on = { change: [], cursor: [] };
+        const opts = {};
+        let view = null, model = null, themeName = '';
+        const ALIAS = { 'c++': 'cpp', 'c#': 'csharp' };
+        const langId = (d) => ALIAS[d.name.toLowerCase()] || d.name.toLowerCase();
+ 
+        const offset = (doc, line, col) => { const l = doc.line(Math.min(Math.max(line, 1), doc.lines)); return Math.min(l.from + col - 1, l.to); };
+        const pos = (doc, o) => { const l = doc.lineAt(o); return { lineNumber: l.number, column: o - l.from + 1 }; };
+        class Range {
+          constructor(a, b, c, d) { Object.assign(this, { startLineNumber: a, startColumn: b, endLineNumber: c, endColumn: d }); }
+          getStartPosition() { return { lineNumber: this.startLineNumber, column: this.startColumn }; }
+          getEndPosition() { return { lineNumber: this.endLineNumber, column: this.endColumn }; }
+          isEmpty() { return this.startLineNumber === this.endLineNumber && this.startColumn === this.endColumn; }
+        }
+        class Selection extends Range {
+          constructor(a, b, c, d) {
+            const back = a > c || (a === c && b > d);
+            super(...(back ? [c, d, a, b] : [a, b, c, d]));
+            Object.assign(this, { selectionStartLineNumber: a, selectionStartColumn: b, positionLineNumber: c, positionColumn: d });
+          }
+        }
+        const span = (doc, r) => ({ from: offset(doc, r.startLineNumber, r.startColumn), to: offset(doc, r.endLineNumber, r.endColumn) });
+        const toSel = (state) => { const s = state.selection.main, a = pos(state.doc, s.anchor), h = pos(state.doc, s.head); return new Selection(a.lineNumber, a.column, h.lineNumber, h.column); };
+ 
+        const toSnippet = (s) => s.replace(/\$\{(\d+)\|([^,|}]*)[^}]*\|\}/g, '${$1:$2}').replace(/\$\{?[A-Z_]+(?::[^}]*)?\}?/g, '')
+          .replace(/\$(\d+)/g, '${$1}').replace(/\$\{0([:}])/g, '${9999$1');
+ 
+        function complete(ctx) {
+          const m = model;
+          if (!m) return null;
+          const p = pos(ctx.state.doc, ctx.pos), options = [];
+          providers.filter((x) => x.lang === m.lang).forEach((x) => {
+            const res = x.provider.provideCompletionItems(wrap(m, ctx.state), p);
+            (res?.suggestions || []).forEach((it) => {
+              const from = span(ctx.state.doc, it.range).from;
+              const typed = ctx.state.sliceDoc(from, ctx.pos).toLowerCase();
+              if ((!typed && !ctx.explicit) || !String(it.filterText || it.label).toLowerCase().startsWith(typed)) return;
+              options.push({ label: it.label, detail: it.detail, type: 'text', apply: (v) => {
+                if (it.insertTextRules) A.snippet(toSnippet(it.insertText))(v, null, from, ctx.pos);
+                else v.dispatch({ changes: { from, to: ctx.pos, insert: it.insertText }, selection: { anchor: from + it.insertText.length } });
+              } });
             });
-
+          });
+          return options.length ? { from: ctx.pos, options, filter: false } : null;
+        }
+ 
+        function themeExt(name) {
+          const th = themes[name] || themes['dm-night'] || { base: 'vs-dark', rules: [], colors: {} };
+          const c = th.colors || {}, dark = th.base !== 'vs';
+          const bg = c['editor.background'] || (dark ? '#1e1e1e' : '#ffffff'), fg = c['editor.foreground'] || (dark ? '#d4d4d4' : '#1f1f1f');
+          const TAGS = { comment: t.comment, string: t.string, keyword: t.keyword, number: t.number, tag: t.tagName, 'attribute.name': t.attributeName,
+            type: t.typeName, variable: t.variableName, 'entity.name.function': t.function(t.variableName), 'support.type.property-name': t.propertyName };
+          const styles = [];
+          Object.entries(TAGS).forEach(([token, tag]) => {
+            const r = (th.rules || []).filter((x) => x.token === token || x.token.startsWith(token + '.')).find((x) => x.foreground);
+            if (r) styles.push({ tag, color: '#' + r.foreground.replace('#', '') });
+          });
+          return [EditorView.theme({ '&': { backgroundColor: bg, color: fg }, '.cm-gutters': { backgroundColor: bg, border: 'none' },
+            '.cm-content': { caretColor: fg }, '.cm-cursor': { borderLeftColor: fg } }, { dark }),
+            styles.length ? L.syntaxHighlighting(L.HighlightStyle.define(styles)) : []];
+        }
+ 
+        const optExt = () => [
+          EditorState.readOnly.of(!!opts.readOnly),
+          EditorView.theme({ '&': { fontSize: (opts.fontSize || 14) + 'px', height: '100%' }, '.cm-scroller': { fontFamily: "'JetBrains Mono', monospace" }, '.cm-foldGutter': { minWidth: '24px', textAlign: 'center' } }),
+          EditorView.contentAttributes.of({ spellcheck: opts.bracketPairColorization?.enabled ? 'true' : 'false' }),
+          A.autocompletion({ activateOnTyping: opts.suggestOnTriggerCharacters !== false })
+        ];
+ 
+        const listener = EditorView.updateListener.of((u) => {
+          if (model) model.state = u.state;
+          if (u.selectionSet) on.cursor.forEach((f) => f({ selection: toSel(u.state) }));
+          if (!u.docChanged) return;
+          on.change.forEach((f) => f());
+          if (opts.suggestOnTriggerCharacters && u.transactions.some((x) => x.isUserEvent('input.type')) && /[!.#>+*]/.test(u.state.sliceDoc(u.state.selection.main.head - 1, u.state.selection.main.head))) setTimeout(() => A.startCompletion(u.view));
+        });
+ 
+        const newState = (doc) => EditorState.create({ doc, extensions: [cm.basicSetup, V.keymap.of([C.indentWithTab]), EditorView.lineWrapping,
+          EditorState.languageData.of(() => [{ autocomplete: complete }]), listener, langC.of([]), themeC.of([]), optC.of([])] });
+ 
+        function setLanguage(m, lang) {
+          m.lang = lang;
+          const desc = D.languages.find((d) => langId(d) === lang);
+          const apply = (ext) => {
+            if (m.lang !== lang) return;
+            const tr = { effects: langC.reconfigure(ext) };
+            if (model === m) view.dispatch(tr); else m.state = m.state.update(tr).state;
+          };
+          if (desc) desc.load().then(apply); else apply([]);
+        }
+ 
+        const refresh = () => view?.dispatch({ effects: [themeC.reconfigure(themeExt(themeName)), optC.reconfigure(optExt())] });
+ 
+        function wrap(m, state = null) {
+          const st = () => state || m.state;
+          const api = {
+            isDisposed: () => false,
+            getValue: () => st().doc.toString(),
+            setValue: (v) => {
+              const tr = { changes: { from: 0, to: st().doc.length, insert: v } };
+              if (model === m) view.dispatch(tr); else m.state = m.state.update(tr).state;
+            },
+            getValueInRange: (r) => { const s = span(st().doc, r); return st().sliceDoc(s.from, s.to); },
+            getLineCount: () => st().doc.lines,
+            getLineMaxColumn: (n) => st().doc.line(n).length + 1,
+            getFullModelRange: () => new Range(1, 1, st().doc.lines, st().doc.line(st().doc.lines).length + 1),
+            getWordUntilPosition: (p) => {
+              const word = st().doc.line(p.lineNumber).text.slice(0, p.column - 1).match(/[\w$-]*$/)[0];
+              return { word, startColumn: p.column - word.length, endColumn: p.column };
+            },
+            findMatches: (needle) => {
+              const text = api.getValue().toLowerCase(), n = needle.toLowerCase(), out = [];
+              for (let i = text.indexOf(n); n && i >= 0; i = text.indexOf(n, i + n.length)) {
+                const a = pos(st().doc, i), b = pos(st().doc, i + n.length);
+                out.push({ range: new Range(a.lineNumber, a.column, b.lineNumber, b.column) });
+              }
+              return out;
+            },
+            raw: m
+          };
+          return api;
+        }
+ 
+        function create(host, options) {
+          Object.assign(opts, options);
+          themeName = options.theme;
+          model = options.model.raw;
+          view = new EditorView({ state: model.state, parent: host });
+          refresh();
+          const scroll = (r) => view.dispatch({ effects: EditorView.scrollIntoView(offset(view.state.doc, r.lineNumber || r.startLineNumber, r.column || r.startColumn), { y: 'center' }) });
+          const actions = {
+            undo: C.undo, redo: C.redo, 'editor.action.triggerSuggest': A.startCompletion, 'editor.toggleFold': L.toggleFold,
+            'editor.action.clipboardCopyAction': () => document.execCommand('copy'),
+            'editor.action.clipboardPasteAction': () => toast('Long-press the editor to paste')
+          };
+          return {
+            layout: () => view.requestMeasure(),
+            focus: () => view.focus(),
+            updateOptions: (o) => { Object.assign(opts, o); refresh(); },
+            getModel: () => model.api,
+            setModel: (next) => { model.state = view.state; model = next.raw; view.setState(model.state); setLanguage(model, model.lang); refresh(); },
+            getValue: () => view.state.doc.toString(),
+            getSelection: () => toSel(view.state),
+            setSelection: (r) => {
+              const d = view.state.doc;
+              const a = offset(d, r.selectionStartLineNumber ?? r.startLineNumber, r.selectionStartColumn ?? r.startColumn);
+              const h = offset(d, r.positionLineNumber ?? r.endLineNumber, r.positionColumn ?? r.endColumn);
+              view.dispatch({ selection: EditorSelection.single(a, h) });
+            },
+            getPosition: () => pos(view.state.doc, view.state.selection.main.head),
+            setPosition: (p) => view.dispatch({ selection: { anchor: offset(view.state.doc, p.lineNumber, p.column) } }),
+            revealPosition: scroll, revealRangeInCenter: scroll,
+            executeEdits: (_, edits) => {
+              if (view.state.readOnly) return false;
+              view.dispatch({ changes: edits.map((e) => ({ ...span(view.state.doc, e.range), insert: e.text })), userEvent: 'input' });
+              return true;
+            },
+            pushUndoStop: () => {},
+            trigger: (_, id) => actions[id]?.(view),
+            onDidChangeCursorSelection: (f) => on.cursor.push(f),
+            onDidChangeModelContent: (f) => on.change.push(f),
+            onKeyDown: () => {}
+          };
+        }
+ 
+        return {
+          Range, Selection, KeyCode: {},
+          editor: {
+            create,
+            createModel: (text, lang) => {
+              const m = { state: newState(text), lang };
+              m.api = wrap(m);
+              setLanguage(m, lang);
+              return m.api;
+            },
+            setModelLanguage: (mdl, lang) => { if (mdl.raw.lang !== lang) setLanguage(mdl.raw, lang); },
+            defineTheme: (name, def) => { themes[name] = def; },
+            setTheme: (name) => { themeName = name; refresh(); }
+          },
+          languages: {
+            getLanguages: () => D.languages.map((d) => ({ id: langId(d), extensions: d.extensions.map((e) => '.' + e) })),
+            registerCompletionItemProvider: (lang, provider) => {
+              const item = { lang, provider };
+              providers.push(item);
+              return { dispose: () => providers.splice(providers.indexOf(item), 1) };
+            },
+            CompletionItemKind: { Snippet: 1 },
+            CompletionItemInsertTextRule: { InsertAsSnippet: 4 }
+          }
+        };
+      }
+ 
+      async function initMonaco() {
+        const host = document.getElementById('monaco-editor-host');
+        try {
+          const m = await loadCodeMirror();
+          state.monaco = m;
+          registerThemes(m);
+          registerEmmetProviders(m);
+          const cur = activeFile();
+          state.editor = m.editor.create(host, {
+            model: getModel(cur), theme: monacoThemeName(), fontSize: state.fontSize, readOnly: !!cur?.binary,
+            suggestOnTriggerCharacters: state.autoSuggest
+          });
             applySuggestOption();
             applyPluginEffects();
             handleViewportResize();
-
+ 
             state.editor.updateOptions({ readOnly: !!cur?.binary });
-
+ 
             state.editor.onDidChangeCursorSelection((e) => {
               if (!state.isArrowSelecting) {
                 state.selectAnchor = null;
@@ -1314,7 +1600,7 @@ if (btn) {
                 state.lastSelection = e.selection;
               }
             });
-
+ 
             state.editor.onKeyDown((e) => {
               if (e.keyCode === m.KeyCode.Backspace) {
                 const sel = state.editor.getSelection();
@@ -1325,7 +1611,7 @@ if (btn) {
                 }
               }
             });
-
+ 
             state.editor.onDidChangeModelContent(() => {
               if (state.suppressChange) return;
               const f = activeFile();
@@ -1336,14 +1622,17 @@ if (btn) {
               if (!findBar.classList.contains('hidden')) countMatches();
               if (state.view === 'preview') renderPreview(false);
             });
-
-            resolve(true);
-          }, () => resolve(false));
-        });
+ 
+          return true;
+        } catch (err) {
+          console.error(err);
+          host.textContent = 'The editor could not load. Check your internet connection and reload.';
+          return false;
+        }
       }
-
+ 
       const modelText = (f) => f.binary ? `Binary file (${f.raw.length} bytes). Open Preview to view it.` : (f.content || '');
-
+ 
       function getModel(file) {
         if (!file || !state.monaco) return null;
         let mdl = state.models[file.id];
@@ -1357,11 +1646,11 @@ if (btn) {
         }
         return mdl;
       }
-
+ 
       function getCode() {
         return state.editor ? state.editor.getValue() : (activeFile()?.content || '');
       }
-
+ 
       function setCode(text) {
         const f = activeFile();
         if (f?.binary) return;
@@ -1373,7 +1662,7 @@ if (btn) {
         }
         scheduleSave();
       }
-
+ 
       function selectAllInEditor() {
         if (!state.editor || !state.monaco) return;
         const mdl = state.editor.getModel();
@@ -1388,7 +1677,7 @@ if (btn) {
         state.editor.focus();
         toast('Selected all');
       }
-
+ 
       async function copySelection() {
         if (!state.editor) return;
         const sel = state.editor.getSelection();
@@ -1407,7 +1696,7 @@ if (btn) {
           toast('Copied');
         }
       }
-
+ 
       async function pasteAtCursor() {
         if (!state.editor) return;
         const sel = state.editor.getSelection();
@@ -1425,24 +1714,24 @@ if (btn) {
         state.editor.focus();
         state.editor.trigger('ui', 'editor.action.clipboardPasteAction', null);
       }
-
+ 
       function selectWithArrows(dir) {
         if (!state.editor || !state.monaco) return;
         const mdl = state.editor.getModel();
         const sel = state.editor.getSelection();
         if (!mdl || !sel) return;
-
+ 
         if (!state.selectAnchor) {
           state.selectAnchor = {
             lineNumber: sel.selectionStartLineNumber,
             column: sel.selectionStartColumn
           };
         }
-
+ 
         let line = sel.positionLineNumber;
         let col = sel.positionColumn;
         const maxLine = mdl.getLineCount();
-
+ 
         if (dir === 'left') {
           if (col > 1) col -= 1;
           else if (line > 1) { line -= 1; col = mdl.getLineMaxColumn(line); }
@@ -1454,7 +1743,7 @@ if (btn) {
         } else if (dir === 'down') {
           if (line < maxLine) { line += 1; col = Math.min(col, mdl.getLineMaxColumn(line)); }
         }
-
+ 
         state.isArrowSelecting = true;
         const nextSel = new state.monaco.Selection(
           state.selectAnchor.lineNumber,
@@ -1465,11 +1754,11 @@ if (btn) {
         state.lastSelection = nextSel;
         state.editor.setSelection(nextSel);
         state.isArrowSelecting = false;
-
+ 
         state.editor.revealPosition({ lineNumber: line, column: col });
         state.editor.focus();
       }
-
+ 
       function clearArrowHoldTimers() {
         if (state.holdStartTimer) {
           clearTimeout(state.holdStartTimer);
@@ -1480,7 +1769,7 @@ if (btn) {
           state.holdRepeatTimer = null;
         }
       }
-
+ 
       function startArrowHoldRepeat(dir) {
         clearArrowHoldTimers();
         selectWithArrows(dir);
@@ -1490,7 +1779,7 @@ if (btn) {
           }, 55);
         }, 340);
       }
-
+ 
       function scheduleSave() {
         const f = activeFile();
         if (!f) return;
@@ -1501,20 +1790,25 @@ if (btn) {
           renderFileList();
         }, 300);
       }
-
+ 
       function renderPreview(resetConsole = false) {
         const f = activeFile();
         if (!f) return;
         const rich = document.getElementById('rich-preview-output');
         const frame = document.getElementById('html-preview-frame');
         const label = document.getElementById('preview-mode-label');
-
+ 
         if (resetConsole) {
           document.getElementById('console-log-list').innerHTML = '';
         }
-
+ 
         const hook = `<script>(function(){function s(v){try{return typeof v==='object'?JSON.stringify(v,null,2):String(v)}catch(_){return String(v)}}['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){window.parent.postMessage({dmConsole:true,level:k,args:Array.from(arguments).map(s),time:new Date().toLocaleTimeString()},'*');if(o)o.apply(console,arguments)}});window.addEventListener('error',function(e){window.parent.postMessage({dmConsole:true,level:'error',args:[e.message],time:new Date().toLocaleTimeString()},'*')});window.addEventListener('message',function(e){if(e.data&&e.data.dmEval){try{var r=(0,eval)(e.data.code);window.parent.postMessage({dmConsole:true,level:'log',args:['← '+s(r)],time:new Date().toLocaleTimeString()},'*')}catch(err){window.parent.postMessage({dmConsole:true,level:'error',args:[String(err)],time:new Date().toLocaleTimeString()},'*')}}})})();<\/script>`;
-
+ 
+        const devtools = state.devtools
+          ? `<script>['localStorage','sessionStorage'].forEach(function(k){try{window[k].length}catch(_){var d={};Object.defineProperty(window,k,{value:{getItem:function(n){return n in d?d[n]:null},setItem:function(n,v){d[n]=String(v)},removeItem:function(n){delete d[n]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}})}})<\/script><script src="https://cdn.jsdelivr.net/npm/eruda@3.4.1/eruda.js"><\/script><script>window.eruda&&eruda.init()<\/script>`
+          : '';
+        const inject = devtools + hook;
+ 
         URL.revokeObjectURL(state.previewUrl);
         const mime = mimeOf(f.name);
         const media = /^(image|audio|video)\//.test(mime);
@@ -1551,12 +1845,13 @@ if (btn) {
           rich.classList.add('hidden');
           frame.classList.remove('hidden');
           label.textContent = f.name;
-          frame.srcdoc = `${hook}\n${html}`;
+          const slot = /<head(\s[^>]*)?>/i.test(html) ? /<head(\s[^>]*)?>/i : /<!doctype[^>]*>/i;
+          frame.srcdoc = slot.test(html) ? html.replace(slot, (m) => m + inject) : inject + html;
         } else if (f.language === 'javascript') {
           rich.classList.add('hidden');
           frame.classList.remove('hidden');
           label.textContent = f.name;
-          frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:1rem">Running <b>${esc(f.name)}</b>${hook}<script>${f.content.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
+          frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:1rem">Running <b>${esc(f.name)}</b>${inject}<script>${f.content.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
         } else if (f.language === 'markdown') {
           frame.classList.add('hidden');
           rich.classList.remove('hidden');
@@ -1570,7 +1865,7 @@ if (btn) {
           rich.innerHTML = `<pre><code>${f.content.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code></pre>`;
         }
       }
-
+ 
       function appendLog(level, args, time = new Date().toLocaleTimeString()) {
         const list = document.getElementById('console-log-list');
         if (level === 'error') {
@@ -1587,14 +1882,14 @@ if (btn) {
         list.appendChild(row);
         list.scrollTop = list.scrollHeight;
       }
-
+ 
       function getRepo(folderId) {
         if (!state.repos[folderId]) {
           state.repos[folderId] = { folderId, branch: 'main', staged: null, branches: { main: [] } };
         }
         return state.repos[folderId];
       }
-
+ 
       function gitOut(text, color = 'var(--text-primary)') {
         const out = document.getElementById('git-terminal-output');
         const div = document.createElement('div');
@@ -1603,7 +1898,7 @@ if (btn) {
         out.appendChild(div);
         out.scrollTop = out.scrollHeight;
       }
-
+ 
       async function runGit(raw) {
         const cmd = raw.trim();
         if (!cmd) return;
@@ -1611,7 +1906,7 @@ if (btn) {
         if (!folder) return;
         const repo = getRepo(folder.id);
         gitOut(`${folder.name} (${repo.branch})$ ${cmd}`, 'var(--accent)');
-
+ 
         if (cmd === 'help') {
           gitOut('git status | git add . | git commit -m "msg" | git log | git branch <name> | git checkout <name> | clear');
           return;
@@ -1666,7 +1961,7 @@ if (btn) {
         }
         gitOut('Type "help" for commands.', 'var(--warning)');
       }
-
+ 
       async function selectFile(id) {
         const f = state.files.find((x) => x.id === id);
         if (!f) return;
@@ -1685,7 +1980,7 @@ if (btn) {
         if (f.binary) setView('preview');
         else if (state.view === 'preview') renderPreview(false);
       }
-
+ 
       async function selectFolder(id) {
         const folder = state.folders.find((x) => x.id === id) || state.folders[0];
         if (!folder) return;
@@ -1697,7 +1992,7 @@ if (btn) {
           .join('');
         const repo = getRepo(folder.id);
         document.getElementById('git-prompt-prefix').textContent = `${folder.name} (${repo.branch})$`;
-
+ 
         let list = folderFiles();
         if (!list.length) {
           const starter = makeFile({ ...STARTERS.html, folderId: folder.id });
@@ -1712,7 +2007,7 @@ if (btn) {
           renderFileList();
         }
       }
-
+ 
       function renderFileList() {
         const el = document.getElementById('workspace-file-list');
         const list = folderFiles();
@@ -1726,7 +2021,7 @@ if (btn) {
           </div>
         `).join('');
         renderIcons(el);
-
+ 
         el.querySelectorAll('[data-id]').forEach((row) => {
           row.onclick = async (e) => {
             if (e.target.closest('[data-del]')) return;
@@ -1745,7 +2040,7 @@ if (btn) {
           };
         });
       }
-
+ 
       function setView(v) {
         state.view = v;
         const btn = document.getElementById('btn-toggle-preview');
@@ -1759,16 +2054,16 @@ if (btn) {
           icn.setAttribute('data-lucide', 'play');
         }
         renderIcons(btn);
-
+ 
         document.getElementById('pane-editor').classList.toggle('hidden', v !== 'editor');
         document.getElementById('pane-editor').classList.toggle('flex', v === 'editor');
         document.getElementById('pane-preview').classList.toggle('hidden', v !== 'preview');
         document.getElementById('pane-preview').classList.toggle('flex', v === 'preview');
-
+ 
         if (v === 'preview') renderPreview(true);
         else if (state.editor) setTimeout(() => state.editor.layout(), 20);
       }
-
+ 
       function setDrawerTab(tab) {
         document.querySelectorAll('.drawer-tab').forEach((b) => {
           const on = b.dataset.dtab === tab;
@@ -1788,7 +2083,7 @@ if (btn) {
           renderPluginList();
         }
       }
-
+ 
       function applyTheme(t) {
         state.theme = t;
         localStorage.setItem('dm_theme', t);
@@ -1798,7 +2093,7 @@ if (btn) {
         renderIcons(document.getElementById('btn-theme-cycle'));
         if (state.monaco) state.monaco.editor.setTheme(monacoThemeName());
       }
-
+ 
       function countMatches() {
         const q = findInput.value;
         const mdl = state.editor?.getModel();
@@ -1807,7 +2102,7 @@ if (btn) {
         document.getElementById('find-match-count').textContent = `${m.length}`;
         return m;
       }
-
+ 
       function wire() {
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', handleViewportResize);
@@ -1817,7 +2112,7 @@ if (btn) {
         window.addEventListener('pointerup', clearArrowHoldTimers);
         window.addEventListener('pointercancel', clearArrowHoldTimers);
         window.addEventListener('blur', clearArrowHoldTimers);
-
+ 
         document.getElementById('input-filename').onchange = async (e) => {
           const f = activeFile();
           if (!f) return;
@@ -1830,11 +2125,11 @@ if (btn) {
           renderFileList();
           if (state.view === 'preview') renderPreview(false);
         };
-
+ 
         document.getElementById('btn-toggle-preview').onclick = () => {
           setView(state.view === 'editor' ? 'preview' : 'editor');
         };
-
+ 
         document.getElementById('btn-undo').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'undo', null); };
         document.getElementById('btn-redo').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'redo', null); };
         document.getElementById('btn-suggest').onclick = () => {
@@ -1842,7 +2137,7 @@ if (btn) {
           state.editor?.trigger('ui', 'editor.action.triggerSuggest', null);
         };
         document.getElementById('btn-fold-toggle').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'editor.toggleFold', null); };
-
+ 
         document.getElementById('btn-beautify-code').onclick = () => {
           const f = activeFile();
           const src = getCode();
@@ -1854,18 +2149,18 @@ if (btn) {
             toast('Formatted');
           } catch (err) { toast(err.message); }
         };
-
+ 
         const bottomBar = document.getElementById('bottom-action-bar');
         bottomBar.addEventListener('pointerdown', (e) => {
           if (e.target.closest('button')) {
             e.preventDefault();
           }
         });
-
+ 
         document.getElementById('btn-copy-sel').onclick = copySelection;
         document.getElementById('btn-paste-sel').onclick = pasteAtCursor;
         document.getElementById('btn-select-all').onclick = selectAllInEditor;
-
+ 
         document.querySelectorAll('.arrow-key-btn').forEach((b) => {
           const dir = b.dataset.move;
           b.addEventListener('pointerdown', (e) => {
@@ -1878,7 +2173,7 @@ if (btn) {
           b.addEventListener('lostpointercapture', clearArrowHoldTimers);
           b.addEventListener('contextmenu', (e) => e.preventDefault());
         });
-
+ 
         document.getElementById('btn-toggle-find').onclick = () => {
           findBar.classList.toggle('hidden');
           if (!findBar.classList.contains('hidden')) { findInput.focus(); countMatches(); }
@@ -1888,8 +2183,10 @@ if (btn) {
         document.getElementById('btn-find-next').onclick = () => {
           const m = countMatches();
           if (!m.length || !state.editor) return;
-          state.editor.setSelection(m[0].range);
-          state.editor.revealRangeInCenter(m[0].range);
+          const at = state.editor.getSelection();
+          const next = m.find(({ range: r }) => r.startLineNumber > at.endLineNumber || (r.startLineNumber === at.endLineNumber && r.startColumn >= at.endColumn)) || m[0];
+          state.editor.setSelection(next.range);
+          state.editor.revealRangeInCenter(next.range);
           state.editor.focus();
         };
         document.getElementById('btn-replace-one').onclick = () => {
@@ -1904,7 +2201,7 @@ if (btn) {
           state.editor.executeEdits('repAll', m.map((x) => ({ range: x.range, text: replaceInput.value })));
           countMatches();
         };
-
+ 
         const setZoom = (sz) => {
           state.fontSize = Math.max(12, Math.min(24, sz));
           localStorage.setItem('dm_fs', String(state.fontSize));
@@ -1913,27 +2210,41 @@ if (btn) {
         };
         document.getElementById('btn-zoom-in').onclick = () => setZoom(state.fontSize + 1);
         document.getElementById('btn-zoom-out').onclick = () => setZoom(state.fontSize - 1);
-
+ 
         document.getElementById('btn-theme-cycle').onclick = () => {
           const order = ['night', 'sepia', 'day'];
+          localStorage.removeItem('dm_ext_theme');
           applyTheme(order[(order.indexOf(state.theme) + 1) % order.length]);
         };
-
+ 
+        const devBtn = document.getElementById('btn-devtools');
+        const paintDevBtn = () => {
+          devBtn.classList.toggle('pill-active', state.devtools);
+          devBtn.classList.toggle('pill-inactive', !state.devtools);
+        };
+        paintDevBtn();
+        devBtn.onclick = () => {
+          state.devtools = !state.devtools;
+          localStorage.setItem('dm_devtools', String(state.devtools));
+          paintDevBtn();
+          renderPreview(true);
+        };
+ 
         document.getElementById('btn-refresh-preview').onclick = () => renderPreview(true);
-
+ 
         // Drawer & Drawer Tabs
         document.getElementById('btn-open-drawer').onclick = () => document.getElementById('drawer-overlay').classList.remove('hidden');
         document.getElementById('btn-close-drawer').onclick = () => document.getElementById('drawer-overlay').classList.add('hidden');
         document.getElementById('drawer-backdrop').onclick = () => document.getElementById('drawer-overlay').classList.add('hidden');
         document.querySelectorAll('.drawer-tab').forEach((b) => { b.onclick = () => setDrawerTab(b.dataset.dtab); });
-
+ 
         document.getElementById('btn-toggle-auto-suggest').onclick = () => {
           state.autoSuggest = !state.autoSuggest;
           localStorage.setItem('dm_auto_suggest', String(state.autoSuggest));
           applySuggestOption();
           toast(`Auto-suggest ${state.autoSuggest ? 'ON' : 'OFF'}`);
         };
-
+ 
         document.getElementById('select-project-folder').onchange = (e) => selectFolder(e.target.value);
         document.getElementById('btn-new-folder').onclick = async () => {
           const name = prompt('Folder name:', `project-${state.folders.length + 1}`);
@@ -1943,7 +2254,7 @@ if (btn) {
           state.folders.push(fld);
           await selectFolder(fld.id);
         };
-
+ 
         document.getElementById('btn-new-file').onclick = async () => {
           const f = activeFile();
           const lang = f?.language || 'html';
@@ -1954,7 +2265,7 @@ if (btn) {
           await selectFile(nf.id);
           document.getElementById('drawer-overlay').classList.add('hidden');
         };
-
+ 
         document.getElementById('btn-quick-save-disk').onclick = () => {
           const f = activeFile();
           if (f) saveBlob(new Blob([fileData(f)], { type: mimeOf(f.name) }), f.name.split('/').pop());
@@ -1965,7 +2276,7 @@ if (btn) {
           document.getElementById(btnId).onclick = () => input.click();
           input.onchange = async () => { await importFiles(input.files, isFolder); input.value = ''; };
         });
-
+ 
         // Git
         document.getElementById('git-terminal-form').onsubmit = async (e) => {
           e.preventDefault();
@@ -1974,7 +2285,7 @@ if (btn) {
           inp.value = '';
           await runGit(v);
         };
-
+ 
         // Console
         window.addEventListener('message', (e) => {
           if (e.data && e.data.dmConsole) appendLog(e.data.level, e.data.args, e.data.time);
@@ -1997,7 +2308,7 @@ if (btn) {
             try { appendLog('log', ['← ' + String((0, eval)(code))]); } catch (err) { appendLog('error', [String(err)]); }
           }
         };
-
+ 
         // Fetch
         document.getElementById('btn-send-fetch').onclick = async () => {
           const method = document.getElementById('fetch-method').value;
@@ -2017,24 +2328,24 @@ if (btn) {
             out.textContent = `Error: ${err.message}`;
           }
         };
-
+ 
         // Plugins search
         document.getElementById('plugin-search-form').onsubmit = (e) => {
           e.preventDefault();
           searchOpenVsxPlugins(document.getElementById('plugin-search-input').value);
         };
       }
-
+ 
       async function boot() {
         renderIcons();
         wire();
         handleViewportResize();
-
+ 
         let folders = await idbAll('folders');
         let files = await idbAll('files');
         const gitAll = await idbAll('git');
         gitAll.forEach((g) => { state.repos[g.folderId] = g; });
-
+ 
         if (!folders.length) {
           const def = { id: 'fld_default', name: 'my-project' };
           await idbPut('folders', def);
@@ -2049,28 +2360,30 @@ if (btn) {
           for (const f of initFiles) await idbPut('files', f);
           files = initFiles;
         }
-
+ 
         state.folders = folders;
         state.files = files;
-
+ 
         const savedFld = localStorage.getItem('dm_folder');
         await selectFolder(folders.some((x) => x.id === savedFld) ? savedFld : folders[0].id);
-
+ 
         const savedFile = localStorage.getItem('dm_file');
         if (savedFile && state.files.some((x) => x.id === savedFile)) {
           await selectFile(savedFile);
         }
-
+ 
         applyTheme(state.theme);
         document.getElementById('zoom-level-label').textContent = `${state.fontSize}px`;
         renderPluginList();
         await initMonaco();
+        await loadExtensions();
         if (activeFile()) await selectFile(activeFile().id);
         renderIcons();
       }
-
+ 
       window.addEventListener('DOMContentLoaded', boot);
     })();
   </script>
 </body>
 </html>
+ 
