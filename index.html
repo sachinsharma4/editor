@@ -253,7 +253,7 @@
       </section>
     </main>
 
-    <!-- BOTTOM BAR: SELECT + COPY + PASTE + ARROW KEYS (HIDDEN WHEN KEYBOARD IS OPEN) -->
+    <!-- BOTTOM BAR: SELECT + COPY + PASTE + ARROW KEYS (STAYS UP ABOVE KEYBOARD) -->
     <footer id="bottom-action-bar" class="theme-surface theme-border border-t px-2 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
       <div class="flex items-center gap-1 min-w-0">
         <button
@@ -269,7 +269,7 @@
           id="btn-copy-sel"
           type="button"
           title="Copy selection"
-          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
         >
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
           <span>Copy</span>
@@ -278,7 +278,7 @@
           id="btn-paste-sel"
           type="button"
           title="Paste clipboard"
-          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
         >
           <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
           <span>Paste</span>
@@ -597,7 +597,7 @@ if (btn) {
       const findInput = document.getElementById('input-find-query');
       const replaceInput = document.getElementById('input-replace-query');
 
-      // Virtual Keyboard Viewport Adjustment: prevents keyboard from eating space & hides bottom bar while open
+      // Fits app-shell to visualViewport so the bottom toolbar stays visible right above the virtual keyboard
       function handleViewportResize() {
         const shell = document.getElementById('app-shell');
         const bottomBar = document.getElementById('bottom-action-bar');
@@ -606,9 +606,8 @@ if (btn) {
 
         shell.style.height = `${vv.height}px`;
         shell.style.transform = `translateY(${vv.offsetTop}px)`;
+        if (bottomBar) bottomBar.classList.remove('hidden');
 
-        const keyboardLikelyOpen = (window.innerHeight - vv.height) > 120;
-        bottomBar.classList.toggle('hidden', keyboardLikelyOpen);
         if (state.editor) {
           setTimeout(() => state.editor.layout(), 20);
         }
@@ -1067,8 +1066,6 @@ if (btn) {
         return `dm-${state.theme}`;
       }
 
-      /* Deletes a selection range directly on the model so folded lines inside
-         the selection range are removed cleanly in a single backspace/delete. */
       function deleteRangeDirectly(range) {
         if (!state.editor || !range) return false;
         const mdl = state.editor.getModel();
@@ -1135,14 +1132,12 @@ if (btn) {
             applySuggestOption();
             applyPluginEffects();
 
-            // Track latest non-empty selection so mobile virtual backspace also catches it
             state.editor.onDidChangeCursorSelection((e) => {
               if (e.selection && !e.selection.isEmpty()) {
                 state.lastSelection = e.selection;
               }
             });
 
-            // Intercept Backspace on any active selection (including across folded lines)
             state.editor.onKeyDown((e) => {
               if (e.keyCode === m.KeyCode.Backspace) {
                 const sel = state.editor.getSelection();
