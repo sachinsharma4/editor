@@ -122,6 +122,12 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    .arrow-key-btn {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     /* Generous touch target & padding for Monaco fold chevrons */
     .monaco-editor .margin-view-overlays .folding,
     .monaco-editor .margin-view-overlays .folding-expanded,
@@ -262,23 +268,14 @@
       </section>
     </main>
 
-    <!-- BOTTOM BAR: SELECT + COPY + PASTE + ARROW KEYS (STAYS UP ABOVE KEYBOARD) -->
+    <!-- BOTTOM BAR: COPY + PASTE + ARROW KEYS TO SELECT (WITH HOLD-TO-REPEAT) -->
     <footer id="bottom-action-bar" class="theme-surface theme-border border-t px-2 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
-      <div class="flex items-center gap-1 min-w-0">
-        <button
-          id="btn-arrow-select-mode"
-          type="button"
-          title="Tap for Select mode · Double-tap for Select All"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
-        >
-          <i data-lucide="text-select" class="w-3.5 h-3.5"></i>
-          <span>Select</span>
-        </button>
+      <div class="flex items-center gap-1.5 min-w-0">
         <button
           id="btn-copy-sel"
           type="button"
           title="Copy selection"
-          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
         >
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
           <span>Copy</span>
@@ -287,18 +284,26 @@
           id="btn-paste-sel"
           type="button"
           title="Paste clipboard"
-          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
         >
           <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
           <span>Paste</span>
         </button>
+        <button
+          id="btn-select-all"
+          type="button"
+          title="Select All"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+        >
+          <span>All</span>
+        </button>
       </div>
 
       <div class="flex items-center gap-1 font-mono text-sm shrink-0">
-        <button type="button" data-move="left" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Left">←</button>
-        <button type="button" data-move="down" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Down">↓</button>
-        <button type="button" data-move="up" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Up">↑</button>
-        <button type="button" data-move="right" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Right">→</button>
+        <button type="button" data-move="left" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Select Left">←</button>
+        <button type="button" data-move="down" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Select Down">↓</button>
+        <button type="button" data-move="up" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Select Up">↑</button>
+        <button type="button" data-move="right" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Select Right">→</button>
       </div>
     </footer>
   </div>
@@ -452,7 +457,6 @@
         'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         'zoom-in': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>',
         'zoom-out': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>',
-        'text-select': '<path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 12h6"/><path d="M12 9v6"/>',
         'copy': '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
         'clipboard-paste': '<path d="M15 2H9a1 1 0 0 0-1 1v2c0 .6.4 1 1 1h6c.6 0 1-.4 1-1V3a1 1 0 0 0-1-1Z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M11 14h10"/><path d="m18 11 3 3-3 3"/>',
         'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
@@ -532,7 +536,7 @@
 <body>
   <main class="card">
     <h1>DevMark Studio</h1>
-    <p>Select, Copy, Paste, and arrow keys stay right above the keyboard.</p>
+    <p>Tap or hold the bottom arrow keys to select text continuously.</p>
     <button id="btn">Test Console</button>
   </main>
   <script src="app.js"><\/script>
@@ -568,12 +572,12 @@ if (btn) {
         json: {
           name: 'data.json',
           language: 'json',
-          content: `{\n  "app": "DevMark Studio",\n  "bottomBarAboveKeyboard": true\n}`
+          content: `{\n  "app": "DevMark Studio",\n  "arrowHoldRepeat": true\n}`
         },
         markdown: {
           name: 'README.md',
           language: 'markdown',
-          content: `# Notes\n\n- **Select**, **Copy**, **Paste**, and arrow keys stay visible above the mobile keyboard.\n- Single-tap **Select** to extend with arrows; double-tap for Select All.`
+          content: `# Notes\n\n- Tap or **hold** the bottom **arrow keys** to select text continuously.\n- Tap **All** to select everything, or **Copy** / **Paste** beside the arrows.`
         }
       };
 
@@ -582,10 +586,11 @@ if (btn) {
         view: 'editor',
         fontSize: Number(localStorage.getItem('dm_fs')) || 15,
         autoSuggest: localStorage.getItem('dm_auto_suggest') === 'true',
-        selectMode: false,
         selectAnchor: null,
-        lastSelectTapTime: 0,
+        isArrowSelecting: false,
         lastSelection: null,
+        holdStartTimer: null,
+        holdRepeatTimer: null,
         folders: [],
         activeFolderId: null,
         files: [],
@@ -605,8 +610,6 @@ if (btn) {
       const findInput = document.getElementById('input-find-query');
       const replaceInput = document.getElementById('input-replace-query');
 
-      // Keep the entire app-shell (including bottom Select/Copy/Paste/Arrows bar)
-      // pinned to the visible viewport above the keyboard while Monaco resizes above it.
       function handleViewportResize() {
         const shell = document.getElementById('app-shell');
         const vv = window.visualViewport;
@@ -1150,6 +1153,9 @@ if (btn) {
             handleViewportResize();
 
             state.editor.onDidChangeCursorSelection((e) => {
+              if (!state.isArrowSelecting) {
+                state.selectAnchor = null;
+              }
               if (e.selection && !e.selection.isEmpty()) {
                 state.lastSelection = e.selection;
               }
@@ -1210,52 +1216,19 @@ if (btn) {
         scheduleSave();
       }
 
-      function setSelectModeUI(on) {
-        state.selectMode = on;
-        const btn = document.getElementById('btn-arrow-select-mode');
-        btn.classList.toggle('pill-active', on);
-        btn.classList.toggle('theme-elevated', !on);
-      }
-
       function selectAllInEditor() {
         if (!state.editor || !state.monaco) return;
         const mdl = state.editor.getModel();
         if (!mdl) return;
         const fullRange = mdl.getFullModelRange();
-        setSelectModeUI(true);
+        state.isArrowSelecting = true;
         state.selectAnchor = { lineNumber: 1, column: 1 };
         const sel = new state.monaco.Selection(1, 1, fullRange.endLineNumber, fullRange.endColumn);
         state.lastSelection = sel;
         state.editor.setSelection(sel);
+        state.isArrowSelecting = false;
         state.editor.focus();
         toast('Selected all');
-      }
-
-      function handleSelectButtonTap() {
-        const now = Date.now();
-        if (now - state.lastSelectTapTime < 320) {
-          state.lastSelectTapTime = 0;
-          selectAllInEditor();
-          return;
-        }
-        state.lastSelectTapTime = now;
-
-        const nextState = !state.selectMode;
-        setSelectModeUI(nextState);
-
-        if (nextState && state.editor) {
-          const sel = state.editor.getSelection();
-          const pos = state.editor.getPosition();
-          if (sel && !sel.isEmpty()) {
-            state.selectAnchor = { lineNumber: sel.selectionStartLineNumber, column: sel.selectionStartColumn };
-          } else if (pos) {
-            state.selectAnchor = { lineNumber: pos.lineNumber, column: pos.column };
-          }
-          toast('Select ON (double-tap = All)');
-        } else {
-          state.selectAnchor = null;
-          toast('Select OFF');
-        }
       }
 
       async function copySelection() {
@@ -1295,11 +1268,18 @@ if (btn) {
         state.editor.trigger('ui', 'editor.action.clipboardPasteAction', null);
       }
 
-      function moveWithArrows(dir) {
+      function selectWithArrows(dir) {
         if (!state.editor || !state.monaco) return;
         const mdl = state.editor.getModel();
         const sel = state.editor.getSelection();
         if (!mdl || !sel) return;
+
+        if (!state.selectAnchor) {
+          state.selectAnchor = {
+            lineNumber: sel.selectionStartLineNumber,
+            column: sel.selectionStartColumn
+          };
+        }
 
         let line = sel.positionLineNumber;
         let col = sel.positionColumn;
@@ -1317,24 +1297,40 @@ if (btn) {
           if (line < maxLine) { line += 1; col = Math.min(col, mdl.getLineMaxColumn(line)); }
         }
 
-        if (state.selectMode) {
-          if (!state.selectAnchor) {
-            state.selectAnchor = { lineNumber: sel.selectionStartLineNumber, column: sel.selectionStartColumn };
-          }
-          const nextSel = new state.monaco.Selection(
-            state.selectAnchor.lineNumber,
-            state.selectAnchor.column,
-            line,
-            col
-          );
-          state.lastSelection = nextSel;
-          state.editor.setSelection(nextSel);
-        } else {
-          state.editor.setPosition({ lineNumber: line, column: col });
-        }
+        state.isArrowSelecting = true;
+        const nextSel = new state.monaco.Selection(
+          state.selectAnchor.lineNumber,
+          state.selectAnchor.column,
+          line,
+          col
+        );
+        state.lastSelection = nextSel;
+        state.editor.setSelection(nextSel);
+        state.isArrowSelecting = false;
 
         state.editor.revealPosition({ lineNumber: line, column: col });
         state.editor.focus();
+      }
+
+      function clearArrowHoldTimers() {
+        if (state.holdStartTimer) {
+          clearTimeout(state.holdStartTimer);
+          state.holdStartTimer = null;
+        }
+        if (state.holdRepeatTimer) {
+          clearInterval(state.holdRepeatTimer);
+          state.holdRepeatTimer = null;
+        }
+      }
+
+      function startArrowHoldRepeat(dir) {
+        clearArrowHoldTimers();
+        selectWithArrows(dir);
+        state.holdStartTimer = setTimeout(() => {
+          state.holdRepeatTimer = setInterval(() => {
+            selectWithArrows(dir);
+          }, 55);
+        }, 340);
       }
 
       function scheduleSave() {
@@ -1636,6 +1632,9 @@ if (btn) {
           window.visualViewport.addEventListener('scroll', handleViewportResize);
         }
         window.addEventListener('resize', handleViewportResize);
+        window.addEventListener('pointerup', clearArrowHoldTimers);
+        window.addEventListener('pointercancel', clearArrowHoldTimers);
+        window.addEventListener('blur', clearArrowHoldTimers);
 
         document.getElementById('input-filename').onchange = async (e) => {
           const f = activeFile();
@@ -1673,7 +1672,6 @@ if (btn) {
           } catch (err) { toast(err.message); }
         };
 
-        // Prevent bottom bar buttons from stealing focus away from Monaco when tapped
         const bottomBar = document.getElementById('bottom-action-bar');
         bottomBar.addEventListener('pointerdown', (e) => {
           if (e.target.closest('button')) {
@@ -1681,18 +1679,21 @@ if (btn) {
           }
         });
 
-        const selectBtn = document.getElementById('btn-arrow-select-mode');
-        selectBtn.onclick = handleSelectButtonTap;
-        selectBtn.ondblclick = (e) => {
-          e.preventDefault();
-          selectAllInEditor();
-        };
-
         document.getElementById('btn-copy-sel').onclick = copySelection;
         document.getElementById('btn-paste-sel').onclick = pasteAtCursor;
+        document.getElementById('btn-select-all').onclick = selectAllInEditor;
 
         document.querySelectorAll('.arrow-key-btn').forEach((b) => {
-          b.onclick = () => moveWithArrows(b.dataset.move);
+          const dir = b.dataset.move;
+          b.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            b.setPointerCapture?.(e.pointerId);
+            startArrowHoldRepeat(dir);
+          });
+          b.addEventListener('pointerup', clearArrowHoldTimers);
+          b.addEventListener('pointercancel', clearArrowHoldTimers);
+          b.addEventListener('lostpointercapture', clearArrowHoldTimers);
+          b.addEventListener('contextmenu', (e) => e.preventDefault());
         });
 
         document.getElementById('btn-toggle-find').onclick = () => {
