@@ -95,7 +95,16 @@
       overflow: hidden;
     }
 
-    .app-shell { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .app-shell {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
     .theme-surface { background: var(--bg-surface); }
     .theme-elevated { background: var(--bg-elevated); }
     .theme-border { border-color: var(--border-subtle); }
@@ -158,7 +167,7 @@
 </head>
 <body data-theme="night">
   <div id="app-shell" class="app-shell">
-    <!-- TOP BAR: DRAWER, FULL-WIDTH FILENAME, SINGLE CODE/PREVIEW TOGGLE, THEME -->
+    <!-- TOP BAR -->
     <header class="theme-surface theme-border border-b px-2 py-2 flex items-center justify-between gap-1.5 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
         <button id="btn-open-drawer" type="button" class="p-2 rounded-xl pill-inactive shrink-0" title="Explorer & Tools">
@@ -269,7 +278,7 @@
           id="btn-copy-sel"
           type="button"
           title="Copy selection"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
         >
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
           <span>Copy</span>
@@ -278,7 +287,7 @@
           id="btn-paste-sel"
           type="button"
           title="Paste clipboard"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
         >
           <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
           <span>Paste</span>
@@ -380,7 +389,6 @@
       <!-- TAB 5: AUTO-SUGGEST TOGGLE + VSCODIUM / OPEN VSX PLUGINS -->
       <div id="dpanel-plugins" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
         <div class="p-2.5 theme-border border-b space-y-2">
-          <!-- Toggle for Automatic Suggestions (OFF by default; manual via Suggest button) -->
           <div class="p-2 rounded-xl theme-elevated border theme-border flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold">Automatic Suggestions</div>
@@ -414,7 +422,7 @@
   </div>
 
   <input id="fallback-file-input" type="file" accept=".html,.htm,.css,.js,.json,.md,.txt" class="hidden" />
-  <div id="toast-container" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
 
   <script>
     (function () {
@@ -524,7 +532,7 @@
 <body>
   <main class="card">
     <h1>DevMark Studio</h1>
-    <p>Tap Suggest for Emmet. Selecting across folded lines and pressing Backspace deletes the whole selection.</p>
+    <p>Select, Copy, Paste, and arrow keys stay right above the keyboard.</p>
     <button id="btn">Test Console</button>
   </main>
   <script src="app.js"><\/script>
@@ -560,12 +568,12 @@ if (btn) {
         json: {
           name: 'data.json',
           language: 'json',
-          content: `{\n  "app": "DevMark Studio",\n  "autoSuggestDefault": false\n}`
+          content: `{\n  "app": "DevMark Studio",\n  "bottomBarAboveKeyboard": true\n}`
         },
         markdown: {
           name: 'README.md',
           language: 'markdown',
-          content: `# Notes\n\n- Single-tap **Select** to extend with arrows; double-tap for Select All.\n- **Copy** & **Paste** sit right next to **Select**.\n- Automatic suggestions are **OFF** until you tap **Suggest** or enable them in **Plugins**.`
+          content: `# Notes\n\n- **Select**, **Copy**, **Paste**, and arrow keys stay visible above the mobile keyboard.\n- Single-tap **Select** to extend with arrows; double-tap for Select All.`
         }
       };
 
@@ -597,19 +605,27 @@ if (btn) {
       const findInput = document.getElementById('input-find-query');
       const replaceInput = document.getElementById('input-replace-query');
 
-      // Fits app-shell to visualViewport so the bottom toolbar stays visible right above the virtual keyboard
+      // Keep the entire app-shell (including bottom Select/Copy/Paste/Arrows bar)
+      // pinned to the visible viewport above the keyboard while Monaco resizes above it.
       function handleViewportResize() {
         const shell = document.getElementById('app-shell');
-        const bottomBar = document.getElementById('bottom-action-bar');
         const vv = window.visualViewport;
-        if (!vv || !shell) return;
+        if (!shell) return;
 
-        shell.style.height = `${vv.height}px`;
-        shell.style.transform = `translateY(${vv.offsetTop}px)`;
-        if (bottomBar) bottomBar.classList.remove('hidden');
+        if (vv) {
+          shell.style.height = `${vv.height}px`;
+          shell.style.width = `${vv.width}px`;
+          shell.style.transform = `translate3d(${vv.offsetLeft}px, ${vv.offsetTop}px, 0)`;
+        } else {
+          shell.style.height = `${window.innerHeight}px`;
+          shell.style.width = `${window.innerWidth}px`;
+          shell.style.transform = 'translate3d(0, 0, 0)';
+        }
 
         if (state.editor) {
-          setTimeout(() => state.editor.layout(), 20);
+          state.editor.layout();
+          const pos = state.editor.getPosition();
+          if (pos) state.editor.revealPosition(pos);
         }
       }
 
@@ -1131,6 +1147,7 @@ if (btn) {
 
             applySuggestOption();
             applyPluginEffects();
+            handleViewportResize();
 
             state.editor.onDidChangeCursorSelection((e) => {
               if (e.selection && !e.selection.isEmpty()) {
@@ -1618,6 +1635,7 @@ if (btn) {
           window.visualViewport.addEventListener('resize', handleViewportResize);
           window.visualViewport.addEventListener('scroll', handleViewportResize);
         }
+        window.addEventListener('resize', handleViewportResize);
 
         document.getElementById('input-filename').onchange = async (e) => {
           const f = activeFile();
@@ -1654,6 +1672,14 @@ if (btn) {
             toast('Formatted');
           } catch (err) { toast(err.message); }
         };
+
+        // Prevent bottom bar buttons from stealing focus away from Monaco when tapped
+        const bottomBar = document.getElementById('bottom-action-bar');
+        bottomBar.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) {
+            e.preventDefault();
+          }
+        });
 
         const selectBtn = document.getElementById('btn-arrow-select-mode');
         selectBtn.onclick = handleSelectButtonTap;
