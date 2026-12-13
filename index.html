@@ -158,7 +158,7 @@
 </head>
 <body data-theme="night">
   <div class="app-shell">
-    <!-- TOP BAR: DRAWER, FILE NAME, CODE/PREVIEW TOGGLE, THEME -->
+    <!-- TOP BAR -->
     <header class="theme-surface theme-border border-b px-2 py-2 flex items-center justify-between gap-1.5 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
         <button id="btn-open-drawer" type="button" class="p-2.5 rounded-xl pill-inactive shrink-0" title="Explorer & Tools">
@@ -171,7 +171,7 @@
         </div>
       </div>
 
-      <!-- ONLY CODE / PREVIEW TOGGLE ON MAIN PAGE -->
+      <!-- CODE / PREVIEW TOGGLE -->
       <div class="flex items-center gap-0.5 theme-elevated p-1 rounded-xl border theme-border shrink-0" role="tablist">
         <button type="button" data-view="editor" class="view-pill px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-active">
           <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
@@ -197,7 +197,7 @@
         <button id="btn-redo" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
           <i data-lucide="redo-2" class="w-3.5 h-3.5"></i><span>Redo</span>
         </button>
-        <button id="btn-suggest" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
+        <button id="btn-suggest" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1" title="Trigger Emmet & Code Suggestions">
           <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span>Suggest</span>
         </button>
         <button id="btn-fold-toggle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
@@ -255,13 +255,14 @@
       </section>
     </main>
 
-    <!-- BOTTOM BAR: SELECT + ARROW KEYS ON BOTTOM -->
+    <!-- BOTTOM BAR: SELECT (DOUBLE-CLICK = SELECT ALL) + ARROW KEYS -->
     <footer class="theme-surface theme-border border-t px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <button
           id="btn-arrow-select-mode"
           type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1.5 shrink-0"
+          title="Tap to toggle Select mode · Double-tap for Select All"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1.5 shrink-0 select-none"
         >
           <i data-lucide="text-select" class="w-4 h-4"></i>
           <span>Select</span>
@@ -278,10 +279,10 @@
     </footer>
   </div>
 
-  <!-- SLIDE-OUT DRAWER: FILES, FOLDERS, CONSOLE, GIT, FETCH -->
+  <!-- SLIDE-OUT DRAWER: FILES, CONSOLE, GIT, FETCH, VSCODIUM PLUGINS -->
   <div id="drawer-overlay" class="fixed inset-0 z-40 hidden">
     <div id="drawer-backdrop" class="fixed inset-0 bg-black/50"></div>
-    <aside class="fixed top-0 left-0 bottom-0 w-[90vw] max-w-sm theme-surface theme-border border-r flex flex-col z-50">
+    <aside class="fixed top-0 left-0 bottom-0 w-[92vw] max-w-sm theme-surface theme-border border-r flex flex-col z-50">
       <!-- Drawer Header -->
       <div class="p-3 theme-border border-b flex items-center justify-between">
         <div class="flex items-center gap-2 min-w-0">
@@ -291,20 +292,23 @@
         <button id="btn-close-drawer" type="button" class="p-1.5 rounded-lg pill-inactive"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <!-- Drawer Section Switcher: Files / Console / Git / Fetch -->
-      <div class="p-2 theme-elevated theme-border border-b grid grid-cols-4 gap-1 text-xs font-semibold">
-        <button type="button" data-dtab="files" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-active">
+      <!-- Drawer Tabs: Files / Console / Git / Fetch / Plugins -->
+      <div class="p-1.5 theme-elevated theme-border border-b grid grid-cols-5 gap-1 text-[11px] font-semibold">
+        <button type="button" data-dtab="files" class="drawer-tab py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 pill-active">
           <i data-lucide="files" class="w-3.5 h-3.5"></i><span>Files</span>
         </button>
-        <button type="button" data-dtab="console" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-inactive relative">
-          <i data-lucide="terminal" class="w-3.5 h-3.5"></i><span>Log</span>
-          <span id="console-badge" class="hidden px-1 rounded-full text-[10px] bg-red-500 text-white">0</span>
+        <button type="button" data-dtab="console" class="drawer-tab py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 pill-inactive relative">
+          <i data-lucide="terminal" class="w-3.5 h-3.5"></i><span>Console</span>
+          <span id="console-badge" class="hidden absolute top-0.5 right-1 px-1 rounded-full text-[9px] bg-red-500 text-white">0</span>
         </button>
-        <button type="button" data-dtab="git" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-inactive">
+        <button type="button" data-dtab="git" class="drawer-tab py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 pill-inactive">
           <i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span>Git</span>
         </button>
-        <button type="button" data-dtab="fetch" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-inactive">
+        <button type="button" data-dtab="fetch" class="drawer-tab py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 pill-inactive">
           <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>Fetch</span>
+        </button>
+        <button type="button" data-dtab="plugins" class="drawer-tab py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 pill-inactive">
+          <i data-lucide="blocks" class="w-3.5 h-3.5"></i><span>Plugins</span>
         </button>
       </div>
 
@@ -357,6 +361,27 @@
         <textarea id="fetch-body" rows="2" placeholder="JSON body..." class="w-full p-2 rounded-xl theme-elevated border theme-border font-mono text-xs"></textarea>
         <pre id="fetch-response-raw" class="flex-1 min-h-[140px] overflow-auto p-2.5 rounded-xl theme-elevated border theme-border font-mono text-xs whitespace-pre-wrap break-all">Ready.</pre>
       </div>
+
+      <!-- TAB 5: VSCODIUM / OPEN VSX PLUGINS -->
+      <div id="dpanel-plugins" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
+        <div class="p-2.5 theme-border border-b space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">VSCodium / Open VSX Registry</span>
+            <span id="installed-plugin-count" class="text-[11px] font-mono px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent);">0 active</span>
+          </div>
+          <form id="plugin-search-form" class="flex gap-1.5">
+            <input
+              id="plugin-search-input"
+              type="text"
+              placeholder="Search Open VSX (e.g. prettier, eslint, tailwind)..."
+              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl theme-elevated border theme-border text-xs focus:outline-none"
+            />
+            <button type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-semibold shrink-0">Search</button>
+          </form>
+        </div>
+
+        <div id="plugin-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
+      </div>
     </aside>
   </div>
 
@@ -382,6 +407,7 @@
         'git-branch': '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
         'terminal': '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
         'globe': '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+        'blocks': '<rect width="7" height="7" x="14" y="3" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/>',
         'undo-2': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>',
         'redo-2': '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/>',
         'sparkles': '<path d="m12 3 1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9Z"/>',
@@ -410,6 +436,49 @@
         });
       }
 
+      const CURATED_VSCODIUM_PLUGINS = [
+        {
+          id: 'esbenp.prettier-vscode',
+          namespace: 'esbenp',
+          name: 'prettier-vscode',
+          displayName: 'Prettier - Code formatter',
+          description: 'Formats HTML, CSS, JS, JSON, and Markdown on save or Format tap.',
+          version: '11.0.0'
+        },
+        {
+          id: 'formulahendry.auto-close-tag',
+          namespace: 'formulahendry',
+          name: 'auto-close-tag',
+          displayName: 'Auto Close Tag',
+          description: 'Automatically inserts closing HTML/XML tags when typing >.',
+          version: '0.5.15'
+        },
+        {
+          id: 'bradlc.vscode-tailwindcss',
+          namespace: 'bradlc',
+          name: 'vscode-tailwindcss',
+          displayName: 'Tailwind CSS IntelliSense',
+          description: 'Adds utility class completions inside HTML class attributes.',
+          version: '0.14.0'
+        },
+        {
+          id: 'streetsidesoftware.code-spell-checker',
+          namespace: 'streetsidesoftware',
+          name: 'code-spell-checker',
+          displayName: 'Bracket Pair Colorization',
+          description: 'Highlights matching brackets and guides in Monaco Editor.',
+          version: '3.0.1'
+        },
+        {
+          id: 'christian-kohler.path-intellisense',
+          namespace: 'christian-kohler',
+          name: 'path-intellisense',
+          displayName: 'Project File Path IntelliSense',
+          description: 'Autocompletes sibling filenames in <link href> and <script src>.',
+          version: '2.9.0'
+        }
+      ];
+
       const STARTERS = {
         html: {
           name: 'index.html',
@@ -425,7 +494,7 @@
 <body>
   <main class="card">
     <h1>DevMark Studio</h1>
-    <p>Tap fold chevrons on the left gutter or use Select + arrows at the bottom.</p>
+    <p>Type Emmet like div.box>h2+p directly in the editor for live suggestions.</p>
     <button id="btn">Test Console</button>
   </main>
   <script src="app.js"><\/script>
@@ -461,12 +530,12 @@ if (btn) {
         json: {
           name: 'data.json',
           language: 'json',
-          content: `{\n  "app": "DevMark Studio",\n  "singleCursor": true\n}`
+          content: `{\n  "app": "DevMark Studio",\n  "emmetInMonaco": true\n}`
         },
         markdown: {
           name: 'README.md',
           language: 'markdown',
-          content: `# Notes\n\n- **Select** + arrows selects text, including across folded lines.\n- Console, Git, and Fetch live inside the menu drawer.`
+          content: `# Notes\n\n- Double-tap **Select** to Select All.\n- Type Emmet abbreviations directly in Monaco for autocomplete.\n- Open the drawer **Plugins** tab to add VSCodium / Open VSX extensions.`
         }
       };
 
@@ -475,7 +544,8 @@ if (btn) {
         view: 'editor',
         fontSize: Number(localStorage.getItem('dm_fs')) || 15,
         selectMode: false,
-        selectAnchor: null, // { lineNumber, column }
+        selectAnchor: null,
+        lastSelectTapTime: 0,
         folders: [],
         activeFolderId: null,
         files: [],
@@ -486,7 +556,9 @@ if (btn) {
         suppressChange: false,
         repos: {},
         unreadErrors: 0,
-        saveTimer: null
+        saveTimer: null,
+        installedPlugins: JSON.parse(localStorage.getItem('dm_plugins') || '["formulahendry.auto-close-tag","streetsidesoftware.code-spell-checker"]'),
+        pluginCatalog: [...CURATED_VSCODIUM_PLUGINS]
       };
 
       const findBar = document.getElementById('find-replace-bar');
@@ -588,6 +660,363 @@ if (btn) {
         };
       }
 
+      /* -------------------------------------------------------------------
+         DIRECT MONACO EMMET COMPLETION ENGINE (HTML & CSS)
+         ------------------------------------------------------------------- */
+      const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+
+      function expandHtmlEmmetSnippet(abbr) {
+        if (!abbr) return null;
+        if (abbr === '!') {
+          return '<!DOCTYPE html>\n<html lang="en">\n<head>\n\t<meta charset="UTF-8" />\n\t<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n\t<title>${1:Document}</title>\n</head>\n<body>\n\t$0\n</body>\n</html>';
+        }
+        if (!/^[a-zA-Z.#][a-zA-Z0-9.#>+*$:\-_[\]="'{}]*$/.test(abbr)) return null;
+
+        let tabIndex = 1;
+        function parseSegment(seg) {
+          let count = 1;
+          const mult = seg.match(/\*(\d+)$/);
+          if (mult) {
+            count = Math.min(20, parseInt(mult[1], 10));
+            seg = seg.slice(0, -mult[0].length);
+          }
+          let txt = '';
+          const txtMatch = seg.match(/\{([^}]*)\}/);
+          if (txtMatch) {
+            txt = txtMatch[1];
+            seg = seg.replace(txtMatch[0], '');
+          }
+          let id = '';
+          const idMatch = seg.match(/#([a-zA-Z0-9\-_]+)/);
+          if (idMatch) {
+            id = idMatch[1];
+            seg = seg.replace(idMatch[0], '');
+          }
+          const classes = [];
+          seg = seg.replace(/\.([a-zA-Z0-9\-_]+)/g, (_, c) => {
+            classes.push(c);
+            return '';
+          });
+          const tag = seg || 'div';
+          if (!/^[a-zA-Z][a-zA-Z0-9\-]*$/.test(tag)) return null;
+
+          const out = [];
+          for (let i = 1; i <= count; i++) {
+            const idx = String(i);
+            const idAttr = id ? ` id="${id.split('$').join(idx)}"` : '';
+            const clsAttr = classes.length ? ` class="${classes.join(' ').split('$').join(idx)}"` : '';
+            const inner = txt ? txt.split('$').join(idx) : `\${${tabIndex++}}`;
+            if (VOID_TAGS.has(tag.toLowerCase())) {
+              const extra = tag === 'a' ? ' href="$' + tabIndex++ + '"' : tag === 'img' ? ' src="$' + tabIndex++ + '" alt="$' + tabIndex++ + '"' : '';
+              out.push(`<${tag}${idAttr}${clsAttr}${extra} />`);
+            } else {
+              const extra = tag === 'a' ? ` href="\${${tabIndex++}}"` : tag === 'button' ? ' type="button"' : '';
+              out.push(`<${tag}${idAttr}${clsAttr}${extra}>${inner}</${tag}>`);
+            }
+          }
+          return out;
+        }
+
+        const levels = abbr.split('>');
+        let nested = '';
+        for (let l = levels.length - 1; l >= 0; l--) {
+          const sibs = levels[l].split('+');
+          const built = [];
+          for (let s = 0; s < sibs.length; s++) {
+            const nodes = parseSegment(sibs[s]);
+            if (!nodes) return null;
+            if (s === sibs.length - 1 && nested) {
+              const last = nodes[nodes.length - 1];
+              const closeIdx = last.lastIndexOf('</');
+              if (closeIdx !== -1) {
+                const openEnd = last.indexOf('>') + 1;
+                nodes[nodes.length - 1] =
+                  last.slice(0, openEnd) + '\n\t' + nested.replace(/\n/g, '\n\t') + '\n' + last.slice(closeIdx);
+              }
+            }
+            built.push(...nodes);
+          }
+          nested = built.join('\n');
+        }
+        return nested;
+      }
+
+      const CSS_EMMET_SNIPPETS = {
+        df: 'display: flex;',
+        dg: 'display: grid;',
+        db: 'display: block;',
+        dn: 'display: none;',
+        jcc: 'justify-content: center;',
+        jcsb: 'justify-content: space-between;',
+        aic: 'align-items: center;',
+        fdc: 'flex-direction: column;',
+        posr: 'position: relative;',
+        posa: 'position: absolute;',
+        w100: 'width: 100%;',
+        h100: 'height: 100%;',
+        m0: 'margin: 0;',
+        p0: 'padding: 0;',
+        tac: 'text-align: center;',
+        curp: 'cursor: pointer;'
+      };
+
+      function registerEmmetProviders(m) {
+        const Kind = m.languages.CompletionItemKind;
+        const Rule = m.languages.CompletionItemInsertTextRule.InsertAsSnippet;
+
+        // HTML Emmet Provider inside Monaco Autocomplete
+        m.languages.registerCompletionItemProvider('html', {
+          triggerCharacters: ['!', '.', '#', '>', '+', '*', ':', 'a', 'b', 'c', 'd', 'f', 'h', 'i', 'l', 'm', 'n', 'p', 's', 'u'],
+          provideCompletionItems(model, position) {
+            const lineBefore = model.getValueInRange({
+              startLineNumber: position.lineNumber,
+              startColumn: 1,
+              endLineNumber: position.lineNumber,
+              endColumn: position.column
+            });
+
+            const suggestions = [];
+
+            // Path IntelliSense plugin for <link href> and <script src>
+            if (isPluginEnabled('christian-kohler.path-intellisense') && /(href|src)=["'][^"']*$/.test(lineBefore)) {
+              const word = model.getWordUntilPosition(position);
+              const range = {
+                startLineNumber: position.lineNumber,
+                endLineNumber: position.lineNumber,
+                startColumn: word.startColumn,
+                endColumn: word.endColumn
+              };
+              folderFiles().forEach((f) => {
+                suggestions.push({
+                  label: f.name,
+                  kind: Kind.File,
+                  insertText: f.name,
+                  detail: 'Project File',
+                  range
+                });
+              });
+            }
+
+            // Tailwind CSS IntelliSense plugin inside class="..."
+            if (isPluginEnabled('bradlc.vscode-tailwindcss') && /class=["'][^"']*$/.test(lineBefore)) {
+              const word = model.getWordUntilPosition(position);
+              const range = {
+                startLineNumber: position.lineNumber,
+                endLineNumber: position.lineNumber,
+                startColumn: word.startColumn,
+                endColumn: word.endColumn
+              };
+              ['flex', 'items-center', 'justify-between', 'grid', 'gap-4', 'p-4', 'rounded-xl', 'text-sm', 'font-semibold', 'bg-indigo-600', 'text-white'].forEach((tw) => {
+                suggestions.push({
+                  label: tw,
+                  kind: Kind.Value,
+                  insertText: tw,
+                  detail: 'Tailwind CSS',
+                  range
+                });
+              });
+            }
+
+            // Dynamic Emmet abbreviation expansion
+            const emmetMatch = lineBefore.match(/(?:^|[\s>])([a-zA-Z.#!][a-zA-Z0-9.#>+*$:\-_[\]="'{}]*)$/);
+            if (emmetMatch) {
+              const abbr = emmetMatch[1];
+              const expanded = expandHtmlEmmetSnippet(abbr);
+              if (expanded) {
+                const startColumn = position.column - abbr.length;
+                suggestions.unshift({
+                  label: `${abbr}  (Emmet)`,
+                  filterText: abbr,
+                  sortText: '0000',
+                  kind: Kind.Snippet,
+                  insertText: expanded,
+                  insertTextRules: Rule,
+                  detail: 'Emmet Abbreviation',
+                  documentation: { value: '```html\n' + expanded.replace(/\$\{\d+:?([^}]*)\}/g, '$1').replace(/\$\d+/g, '') + '\n```' },
+                  range: {
+                    startLineNumber: position.lineNumber,
+                    endLineNumber: position.lineNumber,
+                    startColumn,
+                    endColumn: position.column
+                  }
+                });
+              }
+            }
+
+            // Common Emmet presets always discoverable
+            const word = model.getWordUntilPosition(position);
+            const wordRange = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: word.startColumn,
+              endColumn: word.endColumn
+            };
+            [
+              { abbr: 'div.container', detail: 'Emmet: <div class="container">' },
+              { abbr: 'ul>li*3', detail: 'Emmet: <ul> with 3 <li> items' },
+              { abbr: 'section.card>h2+p', detail: 'Emmet: Card with heading & paragraph' },
+              { abbr: 'form>input+button', detail: 'Emmet: Form with input & button' }
+            ].forEach((item) => {
+              const exp = expandHtmlEmmetSnippet(item.abbr);
+              if (exp) {
+                suggestions.push({
+                  label: item.abbr,
+                  kind: Kind.Snippet,
+                  insertText: exp,
+                  insertTextRules: Rule,
+                  detail: item.detail,
+                  range: wordRange
+                });
+              }
+            });
+
+            return { suggestions };
+          }
+        });
+
+        // CSS Emmet Provider inside Monaco Autocomplete
+        m.languages.registerCompletionItemProvider('css', {
+          provideCompletionItems(model, position) {
+            const word = model.getWordUntilPosition(position);
+            const token = word.word;
+            const range = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: word.startColumn,
+              endColumn: word.endColumn
+            };
+            const suggestions = Object.entries(CSS_EMMET_SNIPPETS).map(([abbr, css]) => ({
+              label: `${abbr}  →  ${css}`,
+              filterText: abbr,
+              kind: Kind.Snippet,
+              insertText: css,
+              detail: 'CSS Emmet',
+              range
+            }));
+
+            const unitMatch = token.match(/^(m|p|w|h|gap|br|fz)(\d+)(rem|em|px|%)?$/);
+            if (unitMatch) {
+              const propMap = { m: 'margin', p: 'padding', w: 'width', h: 'height', gap: 'gap', br: 'border-radius', fz: 'font-size' };
+              const css = `${propMap[unitMatch[1]]}: ${unitMatch[2]}${unitMatch[3] || 'px'};`;
+              suggestions.unshift({
+                label: `${token}  →  ${css}`,
+                filterText: token,
+                sortText: '0000',
+                kind: Kind.Snippet,
+                insertText: css,
+                detail: 'CSS Emmet Unit',
+                range
+              });
+            }
+            return { suggestions };
+          }
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         VSCODIUM / OPEN VSX PLUGINS MANAGER
+         ------------------------------------------------------------------- */
+      function isPluginEnabled(id) {
+        return state.installedPlugins.includes(id);
+      }
+
+      function applyPluginEffects() {
+        if (!state.editor) return;
+        const autoClose = isPluginEnabled('formulahendry.auto-close-tag');
+        const bracketGuides = isPluginEnabled('streetsidesoftware.code-spell-checker');
+        state.editor.updateOptions({
+          autoClosingBrackets: autoClose ? 'always' : 'languageDefined',
+          autoClosingQuotes: autoClose ? 'always' : 'languageDefined',
+          bracketPairColorization: { enabled: bracketGuides },
+          guides: { bracketPairs: bracketGuides }
+        });
+      }
+
+      function togglePluginInstall(pluginId) {
+        if (isPluginEnabled(pluginId)) {
+          state.installedPlugins = state.installedPlugins.filter((x) => x !== pluginId);
+          toast('Plugin removed');
+        } else {
+          state.installedPlugins.push(pluginId);
+          toast('Plugin installed & active');
+        }
+        localStorage.setItem('dm_plugins', JSON.stringify(state.installedPlugins));
+        applyPluginEffects();
+        renderPluginList();
+      }
+
+      function renderPluginList() {
+        const container = document.getElementById('plugin-list-container');
+        const countBadge = document.getElementById('installed-plugin-count');
+        if (!container) return;
+        countBadge.textContent = `${state.installedPlugins.length} active`;
+
+        container.innerHTML = state.pluginCatalog
+          .map((p) => {
+            const installed = isPluginEnabled(p.id);
+            return `
+              <div class="p-2.5 rounded-xl theme-elevated border theme-border flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold truncate">${p.displayName || p.name}</span>
+                    ${p.version ? `<span class="text-[10px] font-mono theme-text-muted">v${p.version}</span>` : ''}
+                  </div>
+                  <div class="text-[10px] font-mono theme-text-muted truncate">${p.id}</div>
+                  <p class="text-[11px] theme-text-secondary mt-1 line-clamp-2">${p.description || 'Open VSX extension'}</p>
+                </div>
+                <button
+                  type="button"
+                  data-plugin-id="${p.id}"
+                  class="plugin-toggle-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 ${
+                    installed ? 'theme-surface border theme-border theme-text' : 'btn-accent'
+                  }"
+                >${installed ? 'Remove' : 'Install'}</button>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('.plugin-toggle-btn').forEach((btn) => {
+          btn.onclick = () => togglePluginInstall(btn.dataset.pluginId);
+        });
+      }
+
+      async function searchOpenVsxPlugins(query) {
+        const container = document.getElementById('plugin-list-container');
+        const q = query.trim();
+        if (!q) {
+          state.pluginCatalog = [...CURATED_VSCODIUM_PLUGINS];
+          renderPluginList();
+          return;
+        }
+
+        container.innerHTML = `<div class="p-4 text-center text-xs theme-text-muted">Searching Open VSX Registry...</div>`;
+        try {
+          const res = await fetch(`https://open-vsx.org/api/-/search?query=${encodeURIComponent(q)}&size=15`);
+          const data = await res.json();
+          const extensions = (data.extensions || []).map((ext) => ({
+            id: `${ext.namespace}.${ext.name}`,
+            namespace: ext.namespace,
+            name: ext.name,
+            displayName: ext.displayName || ext.name,
+            description: ext.description || 'VSCodium / Open VSX extension',
+            version: ext.version || ''
+          }));
+          state.pluginCatalog = extensions.length ? extensions : [...CURATED_VSCODIUM_PLUGINS];
+          renderPluginList();
+        } catch (_) {
+          const filtered = CURATED_VSCODIUM_PLUGINS.filter(
+            (p) => p.displayName.toLowerCase().includes(q.toLowerCase()) || p.id.toLowerCase().includes(q.toLowerCase())
+          );
+          state.pluginCatalog = filtered.length ? filtered : [...CURATED_VSCODIUM_PLUGINS];
+          renderPluginList();
+          toast('Showing offline VSCodium plugin catalog');
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         MONACO THEMES, EDITOR & SELECTION
+         ------------------------------------------------------------------- */
       function registerThemes(m) {
         m.editor.defineTheme('dm-night', {
           base: 'vs-dark',
@@ -663,6 +1092,7 @@ if (btn) {
           window.require(['vs/editor/editor.main'], (m) => {
             state.monaco = m;
             registerThemes(m);
+            registerEmmetProviders(m);
 
             const cur = activeFile();
             const model = getModel(cur);
@@ -680,11 +1110,13 @@ if (btn) {
               showFoldingControls: 'always',
               lineDecorationsWidth: 24,
               lineNumbersMinChars: 3,
-              quickSuggestions: true,
+              quickSuggestions: { other: true, comments: false, strings: true },
               suggestOnTriggerCharacters: true,
               tabSize: 2,
               scrollBeyondLastLine: false
             });
+
+            applyPluginEffects();
 
             state.editor.onDidChangeModelContent(() => {
               if (state.suppressChange) return;
@@ -732,18 +1164,40 @@ if (btn) {
         scheduleSave();
       }
 
-      /* SELECT MODE & ARROW KEYS:
-         - When Select mode is toggled ON, capture anchor from current selection start (or cursor).
-         - Moving with arrows updates the active end position and builds a monaco.Selection
-           from anchor to active end — works naturally like standard selection AND selects
-           across folded lines without unfolding them. */
-      function toggleSelectMode() {
-        state.selectMode = !state.selectMode;
+      function setSelectModeUI(on) {
+        state.selectMode = on;
         const btn = document.getElementById('btn-arrow-select-mode');
-        btn.classList.toggle('pill-active', state.selectMode);
-        btn.classList.toggle('theme-elevated', !state.selectMode);
+        btn.classList.toggle('pill-active', on);
+        btn.classList.toggle('theme-elevated', !on);
+      }
 
-        if (state.selectMode && state.editor) {
+      function selectAllInEditor() {
+        if (!state.editor || !state.monaco) return;
+        const mdl = state.editor.getModel();
+        if (!mdl) return;
+        const fullRange = mdl.getFullModelRange();
+        setSelectModeUI(true);
+        state.selectAnchor = { lineNumber: 1, column: 1 };
+        state.editor.setSelection(
+          new state.monaco.Selection(1, 1, fullRange.endLineNumber, fullRange.endColumn)
+        );
+        state.editor.focus();
+        toast('Selected all');
+      }
+
+      function handleSelectButtonTap() {
+        const now = Date.now();
+        if (now - state.lastSelectTapTime < 320) {
+          state.lastSelectTapTime = 0;
+          selectAllInEditor();
+          return;
+        }
+        state.lastSelectTapTime = now;
+
+        const nextState = !state.selectMode;
+        setSelectModeUI(nextState);
+
+        if (nextState && state.editor) {
           const sel = state.editor.getSelection();
           const pos = state.editor.getPosition();
           if (sel && !sel.isEmpty()) {
@@ -751,7 +1205,7 @@ if (btn) {
           } else if (pos) {
             state.selectAnchor = { lineNumber: pos.lineNumber, column: pos.column };
           }
-          toast('Select ON: arrows extend selection');
+          toast('Select ON (double-tap for Select All)');
         } else {
           state.selectAnchor = null;
           toast('Select OFF');
@@ -1059,7 +1513,7 @@ if (btn) {
           b.classList.toggle('pill-active', on);
           b.classList.toggle('pill-inactive', !on);
         });
-        ['files', 'console', 'git', 'fetch'].forEach((t) => {
+        ['files', 'console', 'git', 'fetch', 'plugins'].forEach((t) => {
           const p = document.getElementById(`dpanel-${t}`);
           p.classList.toggle('hidden', t !== tab);
           p.classList.toggle('flex', t === tab);
@@ -1067,6 +1521,8 @@ if (btn) {
         if (tab === 'console') {
           state.unreadErrors = 0;
           document.getElementById('console-badge').classList.add('hidden');
+        } else if (tab === 'plugins') {
+          renderPluginList();
         }
       }
 
@@ -1121,7 +1577,14 @@ if (btn) {
           } catch (err) { toast(err.message); }
         };
 
-        document.getElementById('btn-arrow-select-mode').onclick = toggleSelectMode;
+        // Select button: single tap toggles Select mode; double-tap / double-click triggers Select All
+        const selectBtn = document.getElementById('btn-arrow-select-mode');
+        selectBtn.onclick = handleSelectButtonTap;
+        selectBtn.ondblclick = (e) => {
+          e.preventDefault();
+          selectAllInEditor();
+        };
+
         document.querySelectorAll('.arrow-key-btn').forEach((b) => {
           b.onclick = () => moveWithArrows(b.dataset.move);
         });
@@ -1267,6 +1730,12 @@ if (btn) {
             out.textContent = `Error: ${err.message}`;
           }
         };
+
+        // Plugins search
+        document.getElementById('plugin-search-form').onsubmit = (e) => {
+          e.preventDefault();
+          searchOpenVsxPlugins(document.getElementById('plugin-search-input').value);
+        };
       }
 
       async function boot() {
@@ -1306,6 +1775,7 @@ if (btn) {
 
         applyTheme(state.theme);
         document.getElementById('zoom-level-label').textContent = `${state.fontSize}px`;
+        renderPluginList();
         await initMonaco();
         if (activeFile()) await selectFile(activeFile().id);
         renderIcons();
