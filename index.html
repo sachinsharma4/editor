@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0F19" id="meta-theme-color" />
-  <title>DevMark Studio — Code & Markdown IDE</title>
+  <title>DevMark Studio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,7 +32,7 @@
       --border-strong: #334155;
       --accent: #6366F1;
       --accent-hover: #818CF8;
-      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-soft: rgba(99, 102, 241, 0.22);
       --accent-text: #FFFFFF;
       --success: #34D399;
       --warning: #FBBF24;
@@ -113,6 +113,31 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Generous touch target & padding for Monaco fold chevrons */
+    .monaco-editor .margin-view-overlays .folding,
+    .monaco-editor .margin-view-overlays .folding-expanded,
+    .monaco-editor .margin-view-overlays .folding-collapsed {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 28px !important;
+      height: 28px !important;
+      margin-top: -4px !important;
+      margin-left: -4px !important;
+      padding: 6px !important;
+      border-radius: 6px !important;
+      cursor: pointer !important;
+    }
+    .monaco-editor .margin-view-overlays .folding:hover,
+    .monaco-editor .margin-view-overlays .folding:active {
+      background: var(--accent-soft) !important;
+    }
+    .monaco-editor .codicon-folding-expanded,
+    .monaco-editor .codicon-folding-collapsed {
+      font-size: 18px !important;
+      color: var(--text-secondary) !important;
+    }
+
     .prose-render {
       background: var(--preview-bg);
       color: var(--text-primary);
@@ -120,8 +145,8 @@
       font-size: 0.98rem;
       word-wrap: break-word;
     }
-    .prose-render h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 0.85rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border-subtle); }
-    .prose-render h2 { font-size: 1.35rem; font-weight: 600; margin: 1.4rem 0 0.6rem; }
+    .prose-render h1 { font-size: 1.7rem; font-weight: 700; margin: 0 0 0.85rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border-subtle); }
+    .prose-render h2 { font-size: 1.35rem; font-weight: 600; margin: 1.3rem 0 0.6rem; }
     .prose-render p { margin: 0 0 0.9rem; }
     .prose-render ul, .prose-render ol { margin: 0 0 0.9rem 1.4rem; }
     .prose-render ul { list-style: disc; }
@@ -129,167 +154,98 @@
     .prose-render code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; background: var(--code-bg); padding: 0.12rem 0.35rem; border-radius: 0.3rem; }
     .prose-render pre { background: var(--code-bg); padding: 0.9rem; border-radius: 0.75rem; overflow-x: auto; border: 1px solid var(--border-subtle); margin: 0.85rem 0; }
     .prose-render pre code { background: transparent; padding: 0; }
-    .prose-render table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; }
-    .prose-render th, .prose-render td { border: 1px solid var(--border-subtle); padding: 0.5rem 0.65rem; text-align: left; }
-    .prose-render th { background: var(--bg-elevated); }
   </style>
 </head>
 <body data-theme="night">
   <div class="app-shell">
-    <!-- HEADER -->
-    <header class="theme-surface theme-border border-b px-2.5 py-2 flex items-center justify-between gap-2 shrink-0">
+    <!-- TOP BAR: DRAWER, FILE NAME, CODE/PREVIEW TOGGLE, THEME -->
+    <header class="theme-surface theme-border border-b px-2 py-2 flex items-center justify-between gap-1.5 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
-        <button id="btn-open-drawer" type="button" class="p-2 rounded-xl pill-inactive shrink-0" title="Files & Folders">
-          <i data-lucide="folder-tree" class="w-5 h-5"></i>
+        <button id="btn-open-drawer" type="button" class="p-2.5 rounded-xl pill-inactive shrink-0" title="Explorer & Tools">
+          <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
 
         <div class="flex items-center gap-1.5 min-w-0 flex-1 theme-elevated px-2.5 py-1.5 rounded-xl border theme-border">
-          <button id="active-folder-badge" type="button" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-md shrink-0" style="background: var(--accent-soft); color: var(--accent);">
-            <i data-lucide="folder" class="w-3 h-3"></i>
-            <span id="active-folder-name" class="max-w-[90px] truncate">project</span>
-          </button>
-          <span class="hidden sm:inline theme-text-muted text-xs">/</span>
           <i id="active-file-icon" data-lucide="file-code-2" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
           <input id="input-filename" type="text" value="index.html" aria-label="Filename" class="bg-transparent theme-text font-medium text-sm w-full min-w-0 focus:outline-none truncate" />
-          <span id="save-status-badge" class="text-[11px] font-medium px-1.5 py-0.5 rounded-md shrink-0 flex items-center gap-1" style="color: var(--success); background: var(--accent-soft);">
-            <i data-lucide="check-circle-2" class="w-3 h-3"></i>
-            <span class="hidden md:inline">Saved</span>
-          </span>
         </div>
       </div>
 
-      <div class="flex items-center gap-1 shrink-0">
-        <button id="btn-theme-cycle" type="button" class="p-2 rounded-xl pill-inactive flex items-center gap-1.5" title="Switch Theme">
-          <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
-          <span id="theme-label" class="hidden lg:inline text-xs font-medium">Night</span>
+      <!-- ONLY CODE / PREVIEW TOGGLE ON MAIN PAGE -->
+      <div class="flex items-center gap-0.5 theme-elevated p-1 rounded-xl border theme-border shrink-0" role="tablist">
+        <button type="button" data-view="editor" class="view-pill px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-active">
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          <span>Code</span>
         </button>
-        <button id="btn-share-doc" type="button" class="p-2 rounded-xl pill-inactive" title="Share">
-          <i data-lucide="share-2" class="w-5 h-5"></i>
+        <button type="button" data-view="preview" class="view-pill px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-inactive">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span>Preview</span>
         </button>
       </div>
+
+      <button id="btn-theme-cycle" type="button" class="p-2.5 rounded-xl pill-inactive shrink-0" title="Switch Theme">
+        <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+      </button>
     </header>
 
-    <!-- SUBHEADER: LANGUAGE & VIEW SWITCHER -->
-    <div class="theme-surface theme-border border-b px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-0.5 theme-elevated p-1 rounded-xl border theme-border overflow-x-auto no-scrollbar">
-        <button type="button" data-lang="html" class="lang-pill px-2 py-1 rounded-lg text-xs font-semibold pill-active">HTML</button>
-        <button type="button" data-lang="css" class="lang-pill px-2 py-1 rounded-lg text-xs font-semibold pill-inactive">CSS</button>
-        <button type="button" data-lang="javascript" class="lang-pill px-2 py-1 rounded-lg text-xs font-semibold pill-inactive">JS</button>
-        <button type="button" data-lang="json" class="lang-pill px-2 py-1 rounded-lg text-xs font-semibold pill-inactive">JSON</button>
-        <button type="button" data-lang="markdown" class="lang-pill px-2 py-1 rounded-lg text-xs font-semibold pill-inactive">MD</button>
+    <!-- COMPACT ACTION TOOLBAR -->
+    <div class="theme-elevated theme-border border-b px-2 py-1.5 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-undo" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
+          <i data-lucide="undo-2" class="w-3.5 h-3.5"></i><span>Undo</span>
+        </button>
+        <button id="btn-redo" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
+          <i data-lucide="redo-2" class="w-3.5 h-3.5"></i><span>Redo</span>
+        </button>
+        <button id="btn-suggest" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span>Suggest</span>
+        </button>
+        <button id="btn-fold-toggle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
+          <i data-lucide="chevrons-down-up" class="w-3.5 h-3.5"></i><span>Fold</span>
+        </button>
+        <button id="btn-beautify-code" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
+          <i data-lucide="wand-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span>Format</span>
+        </button>
+        <button id="btn-toggle-find" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i><span>Find</span>
+        </button>
       </div>
 
-      <div class="flex items-center gap-0.5 theme-elevated p-1 rounded-xl border theme-border overflow-x-auto no-scrollbar">
-        <button type="button" data-view="editor" class="view-pill px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-active">
-          <i data-lucide="code-2" class="w-3.5 h-3.5"></i><span>Code</span>
-        </button>
-        <button type="button" data-view="preview" class="view-pill px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-inactive">
-          <i data-lucide="play" class="w-3.5 h-3.5"></i><span>Preview</span>
-        </button>
-        <button type="button" data-view="split" class="view-pill hidden md:flex px-2 py-1 rounded-lg text-xs font-semibold items-center gap-1 pill-inactive">
-          <i data-lucide="columns" class="w-3.5 h-3.5"></i><span>Split</span>
-        </button>
-        <button type="button" data-view="git" class="view-pill px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-inactive">
-          <i data-lucide="terminal-square" class="w-3.5 h-3.5"></i><span>Git</span>
-        </button>
-        <button type="button" data-view="console" class="view-pill px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-inactive relative">
-          <i data-lucide="terminal" class="w-3.5 h-3.5"></i><span>Console</span>
-          <span id="console-badge" class="hidden ml-0.5 px-1.5 rounded-full text-[10px] font-mono font-bold bg-red-500 text-white">0</span>
-        </button>
-        <button type="button" data-view="fetch" class="view-pill px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-inactive">
-          <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>Fetch</span>
-        </button>
+      <div class="flex items-center gap-1 shrink-0 theme-surface border theme-border rounded-lg px-1 py-0.5">
+        <button id="btn-zoom-out" type="button" class="p-1 rounded"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+        <span id="zoom-level-label" class="text-[11px] font-mono px-1 select-none">15px</span>
+        <button id="btn-zoom-in" type="button" class="p-1 rounded"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>
+
+    <!-- FIND & REPLACE BAR -->
+    <div id="find-replace-bar" class="hidden theme-surface theme-border border-b px-2.5 py-2 flex flex-wrap items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 flex-1 min-w-[140px]">
+        <input id="input-find-query" type="text" placeholder="Find..." class="w-full px-2.5 py-1 rounded-lg theme-elevated border theme-border text-xs font-mono focus:outline-none" />
+        <span id="find-match-count" class="text-[11px] font-mono theme-text-muted shrink-0 px-1">0</span>
+      </div>
+      <div class="flex items-center gap-1 flex-1 min-w-[140px]">
+        <input id="input-replace-query" type="text" placeholder="Replace..." class="w-full px-2.5 py-1 rounded-lg theme-elevated border theme-border text-xs font-mono focus:outline-none" />
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-find-next" type="button" class="px-2 py-1 rounded-lg theme-elevated border theme-border text-xs font-medium">Next</button>
+        <button id="btn-replace-one" type="button" class="px-2 py-1 rounded-lg theme-elevated border theme-border text-xs font-medium">Replace</button>
+        <button id="btn-replace-all" type="button" class="px-2 py-1 rounded-lg btn-accent text-xs font-medium">All</button>
+        <button id="btn-close-find" type="button" class="p-1 rounded-lg pill-inactive"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
     </div>
 
     <!-- MAIN WORKSPACE -->
     <main class="flex-1 flex min-h-0 overflow-hidden relative">
-      <!-- EDITOR PANE -->
+      <!-- CODE EDITOR PANE -->
       <section id="pane-editor" class="flex-1 flex flex-col min-w-0 min-h-0 h-full">
-        <div class="theme-elevated theme-border border-b px-2 py-1 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar shrink-0">
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-undo" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="undo-2" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Undo</span>
-            </button>
-            <button id="btn-redo" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="redo-2" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Redo</span>
-            </button>
-            <div class="h-4 w-px theme-border border-r mx-0.5"></div>
-            <button id="btn-suggest" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span>Suggest</span>
-            </button>
-            <button id="btn-fold-toggle" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="chevrons-down-up" class="w-3.5 h-3.5"></i><span>Fold</span>
-            </button>
-            <button id="btn-copy-code" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span>
-            </button>
-            <button id="btn-beautify-code" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="wand-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span>Beautify</span>
-            </button>
-            <button id="btn-emmet-expand" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i><span>Emmet</span>
-            </button>
-            <button id="btn-toggle-find" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
-              <i data-lucide="search" class="w-3.5 h-3.5"></i><span>Find</span>
-            </button>
-          </div>
-
-          <div class="flex items-center gap-1 shrink-0 theme-surface border theme-border rounded-lg px-1 py-0.5">
-            <button id="btn-zoom-out" type="button" class="p-1 rounded" title="Zoom Out"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
-            <span id="zoom-level-label" class="text-[11px] font-mono px-1 select-none">15px</span>
-            <button id="btn-zoom-in" type="button" class="p-1 rounded" title="Zoom In"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
-          </div>
-        </div>
-
-        <!-- SINGLE-CURSOR ARROW SELECTION BAR -->
-        <div class="theme-surface theme-border border-b px-2 py-1 flex items-center justify-between gap-2 shrink-0">
-          <button id="btn-arrow-select-mode" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-elevated border theme-border flex items-center gap-1">
-            <i data-lucide="text-select" class="w-3.5 h-3.5"></i>
-            <span>Select</span>
-          </button>
-          <div class="flex items-center gap-1 font-mono text-xs">
-            <button type="button" data-move="left" class="touch-move-btn px-2.5 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select left">←</button>
-            <button type="button" data-move="down" class="touch-move-btn px-2.5 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select down">↓</button>
-            <button type="button" data-move="up" class="touch-move-btn px-2.5 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select up">↑</button>
-            <button type="button" data-move="right" class="touch-move-btn px-2.5 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select right">→</button>
-          </div>
-        </div>
-
-        <!-- FIND & REPLACE BAR -->
-        <div id="find-replace-bar" class="hidden theme-surface theme-border border-b px-2.5 py-2 flex flex-wrap items-center gap-1.5 shrink-0">
-          <div class="flex items-center gap-1 flex-1 min-w-[140px]">
-            <input id="input-find-query" type="text" placeholder="Find..." class="w-full px-2.5 py-1 rounded-lg theme-elevated border theme-border text-xs font-mono focus:outline-none" />
-            <span id="find-match-count" class="text-[11px] font-mono theme-text-muted shrink-0 px-1">0</span>
-          </div>
-          <div class="flex items-center gap-1 flex-1 min-w-[140px]">
-            <input id="input-replace-query" type="text" placeholder="Replace..." class="w-full px-2.5 py-1 rounded-lg theme-elevated border theme-border text-xs font-mono focus:outline-none" />
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-find-next" type="button" class="px-2 py-1 rounded-lg theme-elevated border theme-border text-xs font-medium">Next</button>
-            <button id="btn-replace-one" type="button" class="px-2 py-1 rounded-lg theme-elevated border theme-border text-xs font-medium">Replace</button>
-            <button id="btn-replace-all" type="button" class="px-2 py-1 rounded-lg btn-accent text-xs font-medium">All</button>
-            <button id="btn-close-find" type="button" class="p-1 rounded-lg pill-inactive"><i data-lucide="x" class="w-4 h-4"></i></button>
-          </div>
-        </div>
-
-        <!-- MONACO HOST -->
         <div id="monaco-editor-host" class="flex-1 w-full h-full min-w-0 min-h-0 overflow-hidden"></div>
-
-        <!-- SNIPPET & WRAP BAR -->
-        <div class="theme-elevated theme-border border-t px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-          <button id="btn-toggle-wrap" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border shrink-0 flex items-center gap-1">
-            <i data-lucide="wrap-text" class="w-3.5 h-3.5"></i><span>Wrap</span>
-          </button>
-          <div class="h-4 w-px theme-border border-r shrink-0"></div>
-          <div id="snippet-bar" class="flex items-center gap-1.5"></div>
-        </div>
       </section>
 
-      <!-- PREVIEW PANE -->
-      <section id="pane-preview" class="hidden flex-1 flex-col min-w-0 min-h-0 h-full theme-border md:border-l overflow-hidden">
+      <!-- LIVE PREVIEW PANE -->
+      <section id="pane-preview" class="hidden flex-1 flex-col min-w-0 min-h-0 h-full overflow-hidden">
         <div class="theme-elevated theme-border border-b px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
-          <span id="preview-mode-label" class="font-medium theme-text-secondary truncate">Live Preview</span>
+          <span id="preview-mode-label" class="font-medium theme-text-secondary truncate">Preview</span>
           <button id="btn-refresh-preview" type="button" class="px-2.5 py-1 rounded-lg pill-inactive flex items-center gap-1 font-medium">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Reload</span>
           </button>
@@ -297,93 +253,115 @@
         <div id="rich-preview-output" class="prose-render flex-1 overflow-y-auto p-4 sm:p-6"></div>
         <iframe id="html-preview-frame" title="Sandbox Preview" sandbox="allow-scripts allow-modals allow-forms" class="hidden flex-1 w-full h-full border-0 bg-white"></iframe>
       </section>
-
-      <!-- GIT PANE -->
-      <section id="pane-git" class="hidden flex-1 flex-col min-w-0 min-h-0 h-full theme-surface overflow-hidden">
-        <div id="git-terminal-output" class="flex-1 overflow-y-auto p-3 font-mono text-xs space-y-1 whitespace-pre-wrap" style="background: var(--bg-gutter);"></div>
-        <form id="git-terminal-form" class="theme-elevated theme-border border-t px-3 py-2 flex items-center gap-2 shrink-0">
-          <span id="git-prompt-prefix" class="font-mono font-bold text-xs shrink-0" style="color: var(--accent);">project (main)$</span>
-          <input id="git-terminal-input" type="text" placeholder='git status, git add ., git commit -m "msg", git log, help' class="flex-1 bg-transparent font-mono text-xs theme-text focus:outline-none min-w-0" />
-          <button type="submit" class="px-3 py-1.5 rounded-lg btn-accent text-xs font-semibold shrink-0">Run</button>
-        </form>
-      </section>
-
-      <!-- CONSOLE PANE -->
-      <section id="pane-console" class="hidden flex-1 flex-col min-w-0 min-h-0 h-full theme-surface overflow-hidden">
-        <div class="theme-elevated theme-border border-b px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-          <span class="font-bold text-xs">Console</span>
-          <div class="flex items-center gap-1.5">
-            <button id="btn-run-active-js" type="button" class="px-2.5 py-1 rounded-lg btn-accent text-xs font-semibold">Run</button>
-            <button id="btn-clear-console" type="button" class="px-2.5 py-1 rounded-lg theme-surface border theme-border text-xs font-medium">Clear</button>
-          </div>
-        </div>
-        <div id="console-log-list" class="flex-1 overflow-y-auto p-3 space-y-1.5 font-mono text-xs"></div>
-        <form id="console-repl-form" class="theme-elevated theme-border border-t p-2 flex items-center gap-2 shrink-0">
-          <span class="font-mono font-bold text-xs" style="color: var(--accent);">&gt;</span>
-          <input id="console-repl-input" type="text" placeholder="Evaluate JS..." class="flex-1 bg-transparent font-mono text-xs theme-text focus:outline-none" />
-          <button type="submit" class="px-3 py-1.5 rounded-lg btn-accent text-xs font-semibold">Eval</button>
-        </form>
-      </section>
-
-      <!-- FETCH PANE -->
-      <section id="pane-fetch" class="hidden flex-1 flex-col min-w-0 min-h-0 h-full theme-surface overflow-hidden">
-        <div class="flex-1 overflow-y-auto p-3 space-y-3">
-          <div class="flex flex-col sm:flex-row gap-2">
-            <select id="fetch-method" class="px-3 py-2 rounded-xl theme-elevated border theme-border font-mono font-bold text-xs sm:w-28">
-              <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
-            </select>
-            <input id="fetch-url" type="url" value="https://jsonplaceholder.typicode.com/todos/1" class="flex-1 px-3 py-2 rounded-xl theme-elevated border theme-border font-mono text-xs" />
-            <button id="btn-send-fetch" type="button" class="px-4 py-2 rounded-xl btn-accent font-semibold text-xs shrink-0">Send</button>
-          </div>
-          <textarea id="fetch-body" rows="2" placeholder="Request body (JSON)..." class="w-full p-2.5 rounded-xl theme-elevated border theme-border font-mono text-xs"></textarea>
-          <pre id="fetch-response-raw" class="w-full min-h-[180px] overflow-auto p-3 rounded-xl theme-elevated border theme-border font-mono text-xs whitespace-pre-wrap break-all">Tap Send to make a request.</pre>
-        </div>
-      </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="theme-surface theme-border border-t px-3 py-1.5 flex items-center justify-between text-xs theme-text-secondary shrink-0">
-      <span id="stat-counts" class="font-mono truncate">0 lines · 0 words · 0 chars</span>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-quick-open-disk" type="button" class="px-2.5 py-1 rounded-lg pill-inactive font-medium flex items-center gap-1">
-          <i data-lucide="folder-input" class="w-3.5 h-3.5"></i><span>Open</span>
+    <!-- BOTTOM BAR: SELECT + ARROW KEYS ON BOTTOM -->
+    <footer class="theme-surface theme-border border-t px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          id="btn-arrow-select-mode"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1.5 shrink-0"
+        >
+          <i data-lucide="text-select" class="w-4 h-4"></i>
+          <span>Select</span>
         </button>
-        <button id="btn-quick-save-disk" type="button" class="px-2.5 py-1 rounded-lg btn-accent font-medium flex items-center gap-1">
-          <i data-lucide="save" class="w-3.5 h-3.5"></i><span>Save</span>
-        </button>
+        <span id="stat-counts" class="hidden sm:inline text-[11px] font-mono theme-text-muted truncate">0 lines</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 font-mono text-sm shrink-0">
+        <button type="button" data-move="left" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Left">←</button>
+        <button type="button" data-move="down" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Down">↓</button>
+        <button type="button" data-move="up" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Up">↑</button>
+        <button type="button" data-move="right" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Right">→</button>
       </div>
     </footer>
   </div>
 
-  <input id="fallback-file-input" type="file" accept=".html,.htm,.css,.js,.json,.md,.txt" class="hidden" />
-
-  <!-- DRAWER -->
+  <!-- SLIDE-OUT DRAWER: FILES, FOLDERS, CONSOLE, GIT, FETCH -->
   <div id="drawer-overlay" class="fixed inset-0 z-40 hidden">
     <div id="drawer-backdrop" class="fixed inset-0 bg-black/50"></div>
-    <aside class="fixed top-0 left-0 bottom-0 w-[85vw] max-w-xs theme-surface theme-border border-r flex flex-col z-50">
+    <aside class="fixed top-0 left-0 bottom-0 w-[90vw] max-w-sm theme-surface theme-border border-r flex flex-col z-50">
+      <!-- Drawer Header -->
       <div class="p-3 theme-border border-b flex items-center justify-between">
-        <span class="font-bold text-sm">Project Files</span>
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="folder" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <span id="drawer-folder-title" class="font-bold text-sm truncate">my-project</span>
+        </div>
         <button id="btn-close-drawer" type="button" class="p-1.5 rounded-lg pill-inactive"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-3 theme-elevated theme-border border-b space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase theme-text-muted">Folder</span>
-          <button id="btn-new-folder" type="button" class="px-2 py-1 rounded-lg btn-accent text-[11px] font-semibold flex items-center gap-1">
-            <i data-lucide="folder-plus" class="w-3 h-3"></i><span>New</span>
-          </button>
-        </div>
-        <select id="select-project-folder" class="w-full px-2.5 py-1.5 rounded-xl theme-surface border theme-border text-xs font-semibold"></select>
-      </div>
-      <div class="p-3 flex gap-2 theme-border border-b">
-        <button id="btn-new-file" type="button" class="flex-1 px-3 py-2 rounded-xl btn-accent text-xs font-semibold flex items-center justify-center gap-1.5">
-          <i data-lucide="file-plus" class="w-4 h-4"></i><span>New File</span>
+
+      <!-- Drawer Section Switcher: Files / Console / Git / Fetch -->
+      <div class="p-2 theme-elevated theme-border border-b grid grid-cols-4 gap-1 text-xs font-semibold">
+        <button type="button" data-dtab="files" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-active">
+          <i data-lucide="files" class="w-3.5 h-3.5"></i><span>Files</span>
+        </button>
+        <button type="button" data-dtab="console" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-inactive relative">
+          <i data-lucide="terminal" class="w-3.5 h-3.5"></i><span>Log</span>
+          <span id="console-badge" class="hidden px-1 rounded-full text-[10px] bg-red-500 text-white">0</span>
+        </button>
+        <button type="button" data-dtab="git" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-inactive">
+          <i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span>Git</span>
+        </button>
+        <button type="button" data-dtab="fetch" class="drawer-tab py-1.5 rounded-lg flex items-center justify-center gap-1 pill-inactive">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>Fetch</span>
         </button>
       </div>
-      <div id="workspace-file-list" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
+
+      <!-- TAB 1: FILES & FOLDERS -->
+      <div id="dpanel-files" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div class="p-2.5 theme-border border-b flex items-center gap-1.5">
+          <select id="select-project-folder" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl theme-elevated border theme-border text-xs font-semibold"></select>
+          <button id="btn-new-folder" type="button" class="px-2.5 py-1.5 rounded-xl theme-elevated border theme-border text-xs font-semibold shrink-0">+ Folder</button>
+          <button id="btn-new-file" type="button" class="px-2.5 py-1.5 rounded-xl btn-accent text-xs font-semibold shrink-0">+ File</button>
+        </div>
+        <div id="workspace-file-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+        <div class="p-2.5 theme-elevated theme-border border-t flex items-center gap-2">
+          <button id="btn-quick-open-disk" type="button" class="flex-1 py-1.5 rounded-xl theme-surface border theme-border text-xs font-semibold">Open File</button>
+          <button id="btn-quick-save-disk" type="button" class="flex-1 py-1.5 rounded-xl btn-accent text-xs font-semibold">Download</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: CONSOLE -->
+      <div id="dpanel-console" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
+        <div class="p-2 theme-border border-b flex items-center justify-between">
+          <button id="btn-run-active-js" type="button" class="px-2.5 py-1 rounded-lg btn-accent text-xs font-semibold">Run Preview</button>
+          <button id="btn-clear-console" type="button" class="px-2.5 py-1 rounded-lg theme-elevated border theme-border text-xs font-medium">Clear</button>
+        </div>
+        <div id="console-log-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 font-mono text-xs"></div>
+        <form id="console-repl-form" class="p-2 theme-elevated theme-border border-t flex items-center gap-1.5">
+          <input id="console-repl-input" type="text" placeholder="Eval JS..." class="flex-1 bg-transparent font-mono text-xs theme-text focus:outline-none min-w-0" />
+          <button type="submit" class="px-2.5 py-1 rounded-lg btn-accent text-xs font-semibold">Eval</button>
+        </form>
+      </div>
+
+      <!-- TAB 3: GIT -->
+      <div id="dpanel-git" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
+        <div id="git-terminal-output" class="flex-1 overflow-y-auto p-2.5 font-mono text-xs space-y-1 whitespace-pre-wrap" style="background: var(--bg-gutter);"></div>
+        <form id="git-terminal-form" class="p-2 theme-elevated theme-border border-t flex items-center gap-1.5">
+          <span id="git-prompt-prefix" class="font-mono font-bold text-xs shrink-0" style="color: var(--accent);">$</span>
+          <input id="git-terminal-input" type="text" placeholder='git status, git add ., git commit -m "m"' class="flex-1 bg-transparent font-mono text-xs theme-text focus:outline-none min-w-0" />
+          <button type="submit" class="px-2.5 py-1 rounded-lg btn-accent text-xs font-semibold">Run</button>
+        </form>
+      </div>
+
+      <!-- TAB 4: FETCH -->
+      <div id="dpanel-fetch" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-2.5 space-y-2">
+        <div class="flex gap-1.5">
+          <select id="fetch-method" class="px-2 py-1.5 rounded-xl theme-elevated border theme-border font-mono text-xs font-bold">
+            <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+          </select>
+          <input id="fetch-url" type="url" value="https://jsonplaceholder.typicode.com/todos/1" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-mono text-xs" />
+          <button id="btn-send-fetch" type="button" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-semibold shrink-0">Send</button>
+        </div>
+        <textarea id="fetch-body" rows="2" placeholder="JSON body..." class="w-full p-2 rounded-xl theme-elevated border theme-border font-mono text-xs"></textarea>
+        <pre id="fetch-response-raw" class="flex-1 min-h-[140px] overflow-auto p-2.5 rounded-xl theme-elevated border theme-border font-mono text-xs whitespace-pre-wrap break-all">Ready.</pre>
+      </div>
     </aside>
   </div>
 
-  <div id="toast-container" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
+  <input id="fallback-file-input" type="file" accept=".html,.htm,.css,.js,.json,.md,.txt" class="hidden" />
+  <div id="toast-container" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
 
   <script>
     (function () {
@@ -391,62 +369,45 @@
 
       const MONACO_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.58.0/min';
 
-      // Fallback SVG paths for core icons in case external Lucide CDN does not render
       const FALLBACK_SVGS = {
-        'folder-tree': '<path d="M3 3h6l2 2h10v16H3z"/><path d="M7 13h10"/><path d="M7 17h6"/>',
+        'menu': '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
         'folder': '<path d="M3 6h6l2 2h10v11H3z"/>',
-        'folder-plus': '<path d="M3 6h6l2 2h10v11H3z"/><path d="M12 11v6"/><path d="M9 14h6"/>',
-        'folder-input': '<path d="M3 6h6l2 2h10v11H3z"/><path d="M8 14h8"/><path d="m13 11 3 3-3 3"/>',
+        'files': '<rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
         'file-code-2': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/>',
-        'file-plus': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6"/><path d="M9 15h6"/>',
-        'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/>',
-        'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
         'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
         'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
         'glasses': '<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15h4"/><path d="m2 15 2-6"/><path d="m22 15-2-6"/>',
-        'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
         'code-2': '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
         'play': '<polygon points="6 4 20 12 6 20 6 4"/>',
-        'columns': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>',
-        'terminal-square': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m7 8 3 3-3 3"/><path d="M12 14h5"/>',
+        'git-branch': '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
         'terminal': '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
         'globe': '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
         'undo-2': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>',
         'redo-2': '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/>',
         'sparkles': '<path d="m12 3 1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9Z"/>',
         'chevrons-down-up': '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
-        'copy': '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
         'wand-2': '<path d="m15 4-1 1"/><path d="m19 8-1 1"/><path d="M13 6l1 1"/><path d="m3 21 9-9"/><path d="m12.2 6.2 3.6 3.6"/>',
-        'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
         'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         'zoom-in': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>',
         'zoom-out': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>',
         'text-select': '<path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 12h6"/><path d="M12 9v6"/>',
-        'wrap-text': '<path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/>',
         'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
-        'save': '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
         'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
         'trash-2': '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>'
       };
 
-      function applyFallbackIcons(root = document) {
+      function renderIcons(root = document) {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          try { window.lucide.createIcons(); } catch (_) {}
+        }
         root.querySelectorAll('i[data-lucide]').forEach((el) => {
           if (el.querySelector('svg')) return;
           const name = el.getAttribute('data-lucide');
-          const paths = FALLBACK_SVGS[name];
-          if (!paths) return;
+          const d = FALLBACK_SVGS[name];
+          if (!d) return;
           const cls = el.getAttribute('class') || 'w-4 h-4';
-          el.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${paths}</svg>`;
+          el.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${d}</svg>`;
         });
-      }
-
-      function renderIcons(root = document) {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          try {
-            window.lucide.createIcons();
-          } catch (_) {}
-        }
-        applyFallbackIcons(root);
       }
 
       const STARTERS = {
@@ -458,15 +419,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevMark App</title>
+  <title>DevMark</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="box">
-    <h1>Hello DevMark</h1>
-    <p>Edit files in the drawer, fold blocks, or run JS in Console.</p>
-    <button id="btn">Click Me</button>
-    <p id="out"></p>
+  <main class="card">
+    <h1>DevMark Studio</h1>
+    <p>Tap fold chevrons on the left gutter or use Select + arrows at the bottom.</p>
+    <button id="btn">Test Console</button>
   </main>
   <script src="app.js"><\/script>
 </body>
@@ -481,81 +441,41 @@
   display: grid;
   place-items: center;
   font-family: system-ui, sans-serif;
-  background: #0f172a;
-  color: #f8fafc;
 }
-.box {
-  padding: 2rem;
+.card {
+  padding: 1.5rem;
   border-radius: 1rem;
-  background: #1e293b;
-  max-width: 380px;
-  text-align: center;
-}
-button {
-  margin-top: 0.75rem;
-  padding: 0.6rem 1.1rem;
-  border: 0;
-  border-radius: 0.6rem;
-  background: #6366f1;
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
+  max-width: 360px;
 }`
         },
         javascript: {
           name: 'app.js',
           language: 'javascript',
-          content: `let n = 0;
-const btn = document.getElementById('btn');
-const out = document.getElementById('out');
-console.log('app.js loaded');
-if (btn && out) {
+          content: `const btn = document.getElementById('btn');
+if (btn) {
   btn.addEventListener('click', () => {
-    n += 1;
-    out.textContent = 'Clicked ' + n + ' time(s)';
-    console.info('Count:', n);
+    console.log('Button clicked at', new Date().toLocaleTimeString());
   });
 }`
         },
         json: {
           name: 'data.json',
           language: 'json',
-          content: `{\n  "name": "DevMark Studio",\n  "singleCursor": true,\n  "languages": ["html", "css", "javascript", "json", "markdown"]\n}`
+          content: `{\n  "app": "DevMark Studio",\n  "singleCursor": true\n}`
         },
         markdown: {
           name: 'README.md',
           language: 'markdown',
-          content: `# DevMark Studio\n\n- **Select** + arrows extends selection\n- **Fold** folds/unfolds blocks\n- **Suggest** opens autocomplete`
+          content: `# Notes\n\n- **Select** + arrows selects text, including across folded lines.\n- Console, Git, and Fetch live inside the menu drawer.`
         }
-      };
-
-      const SNIPPETS = {
-        html: [
-          { label: 'div', insert: '<div>\n  \n</div>', offset: -7 },
-          { label: 'btn', insert: '<button type="button"></button>', offset: -9 },
-          { label: 'link', insert: '<link rel="stylesheet" href="style.css" />', offset: 0 }
-        ],
-        css: [
-          { label: 'flex', insert: 'display: flex;\nalign-items: center;\njustify-content: center;', offset: 0 },
-          { label: 'grid', insert: 'display: grid;\ngap: 1rem;', offset: 0 }
-        ],
-        javascript: [
-          { label: 'log', insert: 'console.log();', offset: -2 },
-          { label: 'fn', insert: '() => {\n  \n}', offset: -2 }
-        ],
-        json: [{ label: 'key', insert: '"key": ""', offset: -1 }],
-        markdown: [
-          { label: '# H1', insert: '# ', offset: 0 },
-          { label: '**bold**', insert: '****', offset: -2 }
-        ]
       };
 
       const state = {
         theme: localStorage.getItem('dm_theme') || 'night',
         view: 'editor',
-        wrap: true,
-        fontSize: Number(localStorage.getItem('dm_fs')) || (window.innerWidth < 768 ? 15 : 14),
-        arrowSelect: false,
+        fontSize: Number(localStorage.getItem('dm_fs')) || 15,
+        selectMode: false,
+        selectAnchor: null, // { lineNumber, column }
         folders: [],
         activeFolderId: null,
         files: [],
@@ -565,8 +485,6 @@ if (btn && out) {
         models: {},
         suppressChange: false,
         repos: {},
-        gitLines: [],
-        consoleLogs: [],
         unreadErrors: 0,
         saveTimer: null
       };
@@ -580,7 +498,7 @@ if (btn && out) {
       function openDB() {
         return new Promise((resolve, reject) => {
           if (db) return resolve(db);
-          const req = indexedDB.open('DevMarkCleanDB', 1);
+          const req = indexedDB.open('DevMarkMobileDB', 1);
           req.onupgradeneeded = (e) => {
             const d = e.target.result;
             if (!d.objectStoreNames.contains('folders')) d.createObjectStore('folders', { keyPath: 'id' });
@@ -592,32 +510,32 @@ if (btn && out) {
         });
       }
 
-      async function idbAll(store) {
+      const idbAll = async (store) => {
         const d = await openDB();
         return new Promise((resolve, reject) => {
           const r = d.transaction(store, 'readonly').objectStore(store).getAll();
           r.onsuccess = () => resolve(r.result || []);
           r.onerror = () => reject(r.error);
         });
-      }
+      };
 
-      async function idbPut(store, val) {
+      const idbPut = async (store, val) => {
         const d = await openDB();
         return new Promise((resolve, reject) => {
           const r = d.transaction(store, 'readwrite').objectStore(store).put(val);
           r.onsuccess = () => resolve(val);
           r.onerror = () => reject(r.error);
         });
-      }
+      };
 
-      async function idbDel(store, key) {
+      const idbDel = async (store, key) => {
         const d = await openDB();
         return new Promise((resolve, reject) => {
           const r = d.transaction(store, 'readwrite').objectStore(store).delete(key);
           r.onsuccess = () => resolve();
           r.onerror = () => reject(r.error);
         });
-      }
+      };
 
       function toast(msg) {
         const box = document.getElementById('toast-container');
@@ -625,7 +543,7 @@ if (btn && out) {
         el.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold theme-surface border theme-border-strong shadow-lg';
         el.textContent = msg;
         box.appendChild(el);
-        setTimeout(() => el.remove(), 2200);
+        setTimeout(() => el.remove(), 2000);
       }
 
       function detectLang(name, content = '') {
@@ -670,10 +588,58 @@ if (btn && out) {
         };
       }
 
-      function monacoTheme() {
-        if (state.theme === 'day') return 'vs';
-        if (state.theme === 'sepia') return 'vs';
-        return 'vs-dark';
+      function registerThemes(m) {
+        m.editor.defineTheme('dm-night', {
+          base: 'vs-dark',
+          inherit: true,
+          rules: [],
+          colors: {
+            'editor.background': '#131A2A',
+            'editor.foreground': '#E2E8F0',
+            'editorGutter.background': '#0F1523',
+            'editorLineNumber.foreground': '#64748B',
+            'editorLineNumber.activeForeground': '#E2E8F0',
+            'editorCursor.foreground': '#6366F1',
+            'editor.selectionBackground': '#6366F155',
+            'editor.lineHighlightBackground': '#1B243888'
+          }
+        });
+
+        m.editor.defineTheme('dm-day', {
+          base: 'vs',
+          inherit: true,
+          rules: [],
+          colors: {
+            'editor.background': '#FFFFFF',
+            'editor.foreground': '#0F172A',
+            'editorGutter.background': '#F1F5F9',
+            'editorLineNumber.foreground': '#94A3B8',
+            'editorLineNumber.activeForeground': '#0F172A',
+            'editorCursor.foreground': '#4F46E5',
+            'editor.selectionBackground': '#4F46E538',
+            'editor.lineHighlightBackground': '#F1F5F999'
+          }
+        });
+
+        m.editor.defineTheme('dm-sepia', {
+          base: 'vs',
+          inherit: true,
+          rules: [],
+          colors: {
+            'editor.background': '#FAF4E6',
+            'editor.foreground': '#3D3226',
+            'editorGutter.background': '#EFE5CE',
+            'editorLineNumber.foreground': '#9C8A70',
+            'editorLineNumber.activeForeground': '#3D3226',
+            'editorCursor.foreground': '#B45309',
+            'editor.selectionBackground': '#B4530938',
+            'editor.lineHighlightBackground': '#EDE2C899'
+          }
+        });
+      }
+
+      function monacoThemeName() {
+        return `dm-${state.theme}`;
       }
 
       function initMonaco() {
@@ -696,20 +662,24 @@ if (btn && out) {
           window.require.config({ paths: { vs: `${MONACO_BASE}/vs` } });
           window.require(['vs/editor/editor.main'], (m) => {
             state.monaco = m;
+            registerThemes(m);
 
             const cur = activeFile();
             const model = getModel(cur);
             state.editor = m.editor.create(host, {
               model,
-              theme: monacoTheme(),
+              theme: monacoThemeName(),
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: state.fontSize,
-              lineHeight: Math.round(state.fontSize * 1.6),
-              wordWrap: state.wrap ? 'on' : 'off',
+              lineHeight: Math.round(state.fontSize * 1.65),
+              wordWrap: 'on',
               automaticLayout: true,
-              minimap: { enabled: window.innerWidth >= 768 },
+              minimap: { enabled: false },
               folding: true,
+              foldingStrategy: 'auto',
               showFoldingControls: 'always',
+              lineDecorationsWidth: 24,
+              lineNumbersMinChars: 3,
               quickSuggestions: true,
               suggestOnTriggerCharacters: true,
               tabSize: 2,
@@ -724,7 +694,7 @@ if (btn && out) {
               updateMetrics();
               scheduleSave();
               if (!findBar.classList.contains('hidden')) countMatches();
-              if (state.view === 'preview' || state.view === 'split') renderPreview(false);
+              if (state.view === 'preview') renderPreview(false);
             });
 
             resolve(true);
@@ -762,11 +732,37 @@ if (btn && out) {
         scheduleSave();
       }
 
-      function moveSingleCursor(dir) {
+      /* SELECT MODE & ARROW KEYS:
+         - When Select mode is toggled ON, capture anchor from current selection start (or cursor).
+         - Moving with arrows updates the active end position and builds a monaco.Selection
+           from anchor to active end — works naturally like standard selection AND selects
+           across folded lines without unfolding them. */
+      function toggleSelectMode() {
+        state.selectMode = !state.selectMode;
+        const btn = document.getElementById('btn-arrow-select-mode');
+        btn.classList.toggle('pill-active', state.selectMode);
+        btn.classList.toggle('theme-elevated', !state.selectMode);
+
+        if (state.selectMode && state.editor) {
+          const sel = state.editor.getSelection();
+          const pos = state.editor.getPosition();
+          if (sel && !sel.isEmpty()) {
+            state.selectAnchor = { lineNumber: sel.selectionStartLineNumber, column: sel.selectionStartColumn };
+          } else if (pos) {
+            state.selectAnchor = { lineNumber: pos.lineNumber, column: pos.column };
+          }
+          toast('Select ON: arrows extend selection');
+        } else {
+          state.selectAnchor = null;
+          toast('Select OFF');
+        }
+      }
+
+      function moveWithArrows(dir) {
         if (!state.editor || !state.monaco) return;
-        const sel = state.editor.getSelection();
         const mdl = state.editor.getModel();
-        if (!sel || !mdl) return;
+        const sel = state.editor.getSelection();
+        if (!mdl || !sel) return;
 
         let line = sel.positionLineNumber;
         let col = sel.positionColumn;
@@ -784,11 +780,22 @@ if (btn && out) {
           if (line < maxLine) { line += 1; col = Math.min(col, mdl.getLineMaxColumn(line)); }
         }
 
-        if (state.arrowSelect) {
-          state.editor.setSelection(new state.monaco.Selection(sel.selectionStartLineNumber, sel.selectionStartColumn, line, col));
+        if (state.selectMode) {
+          if (!state.selectAnchor) {
+            state.selectAnchor = { lineNumber: sel.selectionStartLineNumber, column: sel.selectionStartColumn };
+          }
+          state.editor.setSelection(
+            new state.monaco.Selection(
+              state.selectAnchor.lineNumber,
+              state.selectAnchor.column,
+              line,
+              col
+            )
+          );
         } else {
           state.editor.setPosition({ lineNumber: line, column: col });
         }
+
         state.editor.revealPosition({ lineNumber: line, column: col });
         state.editor.focus();
       }
@@ -796,8 +803,7 @@ if (btn && out) {
       function updateMetrics() {
         const v = getCode();
         const lines = v.split('\n').length;
-        const words = v.trim() ? v.trim().split(/\s+/).length : 0;
-        document.getElementById('stat-counts').textContent = `${lines} lines · ${words} words · ${v.length} chars`;
+        document.getElementById('stat-counts').textContent = `${lines} lines`;
       }
 
       function scheduleSave() {
@@ -819,7 +825,6 @@ if (btn && out) {
         const label = document.getElementById('preview-mode-label');
 
         if (resetConsole) {
-          state.consoleLogs = [];
           document.getElementById('console-log-list').innerHTML = '';
         }
 
@@ -827,58 +832,55 @@ if (btn && out) {
         const hook = `<script>(function(){function s(v){try{return typeof v==='object'?JSON.stringify(v,null,2):String(v)}catch(_){return String(v)}}['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){window.parent.postMessage({dmConsole:true,level:k,args:Array.from(arguments).map(s),time:new Date().toLocaleTimeString()},'*');if(o)o.apply(console,arguments)}});window.addEventListener('error',function(e){window.parent.postMessage({dmConsole:true,level:'error',args:[e.message],time:new Date().toLocaleTimeString()},'*')});window.addEventListener('message',function(e){if(e.data&&e.data.dmEval){try{var r=(0,eval)(e.data.code);window.parent.postMessage({dmConsole:true,level:'log',args:['← '+s(r)],time:new Date().toLocaleTimeString()},'*')}catch(err){window.parent.postMessage({dmConsole:true,level:'error',args:[String(err)],time:new Date().toLocaleTimeString()},'*')}}})})();<\/script>`;
 
         if (f.language === 'html') {
-          let html = f.content.replace(/<link[^>]*href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
-            const cssFile = siblings.find((x) => x.name === href.replace(/^\.?\//, ''));
-            return cssFile ? `<style>${cssFile.content}</style>` : m;
-          }).replace(/<script[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (m, src) => {
-            const jsFile = siblings.find((x) => x.name === src.replace(/^\.?\//, ''));
-            return jsFile ? `<script>${jsFile.content.replace(/<\/script/gi, '<\\/script')}<\/script>` : m;
-          });
+          const html = f.content
+            .replace(/<link[^>]*href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
+              const cssFile = siblings.find((x) => x.name === href.replace(/^\.?\//, ''));
+              return cssFile ? `<style>${cssFile.content}</style>` : m;
+            })
+            .replace(/<script[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (m, src) => {
+              const jsFile = siblings.find((x) => x.name === src.replace(/^\.?\//, ''));
+              return jsFile ? `<script>${jsFile.content.replace(/<\/script/gi, '<\\/script')}<\/script>` : m;
+            });
           rich.classList.add('hidden');
           frame.classList.remove('hidden');
-          label.textContent = `HTML Preview · ${f.name}`;
+          label.textContent = f.name;
           frame.srcdoc = `${hook}\n${html}`;
         } else if (f.language === 'javascript') {
           rich.classList.add('hidden');
           frame.classList.remove('hidden');
-          label.textContent = `JS Runner · ${f.name}`;
-          frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:1rem;background:#0f172a;color:#e2e8f0">Running <b>${f.name}</b> — check Console tab.${hook}<script>${f.content.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
+          label.textContent = f.name;
+          frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:1rem">Running <b>${f.name}</b>${hook}<script>${f.content.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
         } else if (f.language === 'markdown') {
           frame.classList.add('hidden');
           rich.classList.remove('hidden');
-          label.textContent = `Markdown · ${f.name}`;
+          label.textContent = f.name;
           const raw = window.marked ? marked.parse(f.content, { gfm: true, breaks: true }) : `<pre>${f.content}</pre>`;
           rich.innerHTML = window.DOMPurify ? DOMPurify.sanitize(raw) : raw;
         } else {
           frame.classList.add('hidden');
           rich.classList.remove('hidden');
-          label.textContent = `${f.language.toUpperCase()} · ${f.name}`;
+          label.textContent = f.name;
           rich.innerHTML = `<pre><code>${f.content.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code></pre>`;
         }
       }
 
       function appendLog(level, args, time = new Date().toLocaleTimeString()) {
         const list = document.getElementById('console-log-list');
-        state.consoleLogs.push({ level, args, time });
-        if (level === 'error' && state.view !== 'console') {
+        if (level === 'error') {
           state.unreadErrors += 1;
           const b = document.getElementById('console-badge');
           b.textContent = String(state.unreadErrors);
           b.classList.remove('hidden');
         }
         const row = document.createElement('div');
-        const cls = level === 'error'
-          ? 'border border-red-500/40 bg-red-500/10 text-red-400'
-          : level === 'warn'
-            ? 'border border-amber-500/40 bg-amber-500/10 text-amber-300'
-            : 'theme-elevated theme-border border theme-text';
-        row.className = `p-2 rounded-lg flex justify-between gap-2 break-all whitespace-pre-wrap ${cls}`;
+        row.className = 'p-2 rounded-lg theme-elevated theme-border border flex justify-between gap-2 break-all whitespace-pre-wrap';
+        if (level === 'error') row.style.color = 'var(--danger)';
+        else if (level === 'warn') row.style.color = 'var(--warning)';
         row.innerHTML = `<span>${args.join(' ')}</span><span class="opacity-60 text-[10px] shrink-0">${time}</span>`;
         list.appendChild(row);
         list.scrollTop = list.scrollHeight;
       }
 
-      // Simple Git in folder
       function getRepo(folderId) {
         if (!state.repos[folderId]) {
           state.repos[folderId] = { folderId, branch: 'main', staged: null, branches: { main: [] } };
@@ -915,7 +917,7 @@ if (btn && out) {
           const head = repo.branches[repo.branch]?.slice(-1)[0]?.files || {};
           const work = Object.fromEntries(folderFiles().map((f) => [f.name, f.content]));
           const changed = Object.keys({ ...head, ...work }).filter((k) => head[k] !== work[k]);
-          gitOut(changed.length ? `On ${repo.branch}\nChanged: ${changed.join(', ')}` : `On ${repo.branch}\nWorking tree clean`);
+          gitOut(changed.length ? `Changed: ${changed.join(', ')}` : 'Working tree clean');
           return;
         }
         if (cmd === 'git add .') {
@@ -928,7 +930,7 @@ if (btn && out) {
         if (m) {
           const snap = repo.staged || Object.fromEntries(folderFiles().map((f) => [f.name, f.content]));
           const oid = Math.random().toString(16).slice(2, 9);
-          repo.branches[repo.branch].push({ oid, msg: m[1], files: snap, date: new Date().toLocaleTimeString() });
+          repo.branches[repo.branch].push({ oid, msg: m[1], files: snap });
           repo.staged = null;
           await idbPut('git', repo);
           gitOut(`[${repo.branch} ${oid}] ${m[1]}`, 'var(--success)');
@@ -936,68 +938,43 @@ if (btn && out) {
         }
         if (cmd === 'git log') {
           const list = [...(repo.branches[repo.branch] || [])].reverse();
-          gitOut(list.length ? list.map((c) => `${c.oid} (${c.date}) ${c.msg}`).join('\n') : 'No commits yet.');
+          gitOut(list.length ? list.map((c) => `${c.oid} ${c.msg}`).join('\n') : 'No commits.');
           return;
         }
         const br = cmd.match(/^git branch (\S+)$/);
         if (br) {
           repo.branches[br[1]] = (repo.branches[repo.branch] || []).map((c) => ({ ...c }));
           await idbPut('git', repo);
-          gitOut(`Branch ${br[1]} created.`, 'var(--success)');
+          gitOut(`Created ${br[1]}`, 'var(--success)');
           return;
         }
         const co = cmd.match(/^git checkout (\S+)$/);
         if (co) {
-          if (!repo.branches[co[1]]) { gitOut(`Branch ${co[1]} not found.`, 'var(--danger)'); return; }
+          if (!repo.branches[co[1]]) { gitOut(`No branch ${co[1]}`, 'var(--danger)'); return; }
           repo.branch = co[1];
           await idbPut('git', repo);
           document.getElementById('git-prompt-prefix').textContent = `${folder.name} (${repo.branch})$`;
           gitOut(`Switched to ${co[1]}`, 'var(--success)');
           return;
         }
-        gitOut('Unknown command. Type "help".', 'var(--warning)');
-      }
-
-      function updateLangUI(lang) {
-        document.querySelectorAll('.lang-pill').forEach((b) => {
-          const on = b.dataset.lang === lang;
-          b.classList.toggle('pill-active', on);
-          b.classList.toggle('pill-inactive', !on);
-        });
-        if (state.monaco && state.editor?.getModel()) {
-          state.monaco.editor.setModelLanguage(state.editor.getModel(), lang);
-        }
-        const bar = document.getElementById('snippet-bar');
-        const snips = SNIPPETS[lang] || [];
-        bar.innerHTML = snips.map((s, i) => `<button type="button" data-i="${i}" class="px-2 py-1 rounded-lg text-xs font-mono theme-surface border theme-border shrink-0">${s.label}</button>`).join('');
-        bar.querySelectorAll('button').forEach((b) => {
-          b.onclick = () => {
-            const s = snips[Number(b.dataset.i)];
-            if (!s || !state.editor || !state.monaco) return;
-            const sel = state.editor.getSelection();
-            const mdl = state.editor.getModel();
-            state.editor.executeEdits('snip', [{ range: sel, text: s.insert }]);
-            const pos = mdl.getPositionAt(mdl.getOffsetAt(sel.getStartPosition()) + s.insert.length + s.offset);
-            state.editor.setPosition(pos);
-            state.editor.focus();
-          };
-        });
+        gitOut('Type "help" for commands.', 'var(--warning)');
       }
 
       async function selectFile(id) {
         const f = state.files.find((x) => x.id === id);
         if (!f) return;
         state.activeFileId = f.id;
+        state.selectAnchor = null;
         localStorage.setItem('dm_file', f.id);
         document.getElementById('input-filename').value = f.name;
         if (state.editor && state.monaco) {
           const mdl = getModel(f);
           if (mdl && state.editor.getModel() !== mdl) state.editor.setModel(mdl);
+          state.monaco.editor.setModelLanguage(state.editor.getModel(), f.language);
         }
-        updateLangUI(f.language);
         updateMetrics();
         renderFileList();
-        if (state.view === 'preview' || state.view === 'split') renderPreview(false);
+        if (state.view === 'preview') renderPreview(false);
       }
 
       async function selectFolder(id) {
@@ -1005,8 +982,7 @@ if (btn && out) {
         if (!folder) return;
         state.activeFolderId = folder.id;
         localStorage.setItem('dm_folder', folder.id);
-        document.getElementById('active-folder-badge').classList.remove('hidden');
-        document.getElementById('active-folder-name').textContent = folder.name;
+        document.getElementById('drawer-folder-title').textContent = folder.name;
         document.getElementById('select-project-folder').innerHTML = state.folders
           .map((x) => `<option value="${x.id}" ${x.id === folder.id ? 'selected' : ''}>${x.name}</option>`)
           .join('');
@@ -1037,7 +1013,7 @@ if (btn && out) {
               <div class="text-xs font-semibold truncate">${f.name}</div>
               <div class="text-[10px] font-mono theme-text-muted uppercase">${f.language}</div>
             </div>
-            <button type="button" data-del="${f.id}" class="p-1.5 rounded-lg pill-inactive" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-del="${f.id}" class="p-1.5 rounded-lg pill-inactive"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
           </div>
         `).join('');
         renderIcons(el);
@@ -1068,19 +1044,29 @@ if (btn && out) {
           b.classList.toggle('pill-active', on);
           b.classList.toggle('pill-inactive', !on);
         });
-        ['editor', 'preview', 'git', 'console', 'fetch'].forEach((name) => {
-          const pane = document.getElementById(`pane-${name}`);
-          const show = name === v || (v === 'split' && (name === 'editor' || name === 'preview'));
-          pane.classList.toggle('hidden', !show);
-          pane.classList.toggle('flex', show);
+        document.getElementById('pane-editor').classList.toggle('hidden', v !== 'editor');
+        document.getElementById('pane-editor').classList.toggle('flex', v === 'editor');
+        document.getElementById('pane-preview').classList.toggle('hidden', v !== 'preview');
+        document.getElementById('pane-preview').classList.toggle('flex', v === 'preview');
+
+        if (v === 'preview') renderPreview(true);
+        else if (state.editor) setTimeout(() => state.editor.layout(), 20);
+      }
+
+      function setDrawerTab(tab) {
+        document.querySelectorAll('.drawer-tab').forEach((b) => {
+          const on = b.dataset.dtab === tab;
+          b.classList.toggle('pill-active', on);
+          b.classList.toggle('pill-inactive', !on);
         });
-        if (v === 'preview' || v === 'split') renderPreview(true);
-        if (v === 'console') {
+        ['files', 'console', 'git', 'fetch'].forEach((t) => {
+          const p = document.getElementById(`dpanel-${t}`);
+          p.classList.toggle('hidden', t !== tab);
+          p.classList.toggle('flex', t === tab);
+        });
+        if (tab === 'console') {
           state.unreadErrors = 0;
           document.getElementById('console-badge').classList.add('hidden');
-        }
-        if (state.editor && (v === 'editor' || v === 'split')) {
-          setTimeout(() => state.editor.layout(), 20);
         }
       }
 
@@ -1090,9 +1076,8 @@ if (btn && out) {
         document.body.setAttribute('data-theme', t);
         document.getElementById('meta-theme-color').setAttribute('content', t === 'night' ? '#0B0F19' : t === 'sepia' ? '#F4ECD8' : '#F8FAFC');
         document.getElementById('theme-icon').setAttribute('data-lucide', t === 'night' ? 'moon' : t === 'sepia' ? 'glasses' : 'sun');
-        document.getElementById('theme-label').textContent = t === 'night' ? 'Night' : t === 'sepia' ? 'Sepia' : 'Day';
         renderIcons(document.getElementById('btn-theme-cycle'));
-        if (state.monaco) state.monaco.editor.setTheme(monacoTheme());
+        if (state.monaco) state.monaco.editor.setTheme(monacoThemeName());
       }
 
       function countMatches() {
@@ -1105,26 +1090,14 @@ if (btn && out) {
       }
 
       function wire() {
-        document.querySelectorAll('.lang-pill').forEach((b) => {
-          b.onclick = async () => {
-            const f = activeFile();
-            if (!f) return;
-            f.language = b.dataset.lang;
-            const base = f.name.replace(/\.(html|htm|css|js|mjs|json|md|txt)$/i, '');
-            f.name = base + extForLang(f.language);
-            document.getElementById('input-filename').value = f.name;
-            updateLangUI(f.language);
-            await idbPut('files', f);
-            renderFileList();
-          };
-        });
-
         document.getElementById('input-filename').onchange = async (e) => {
           const f = activeFile();
           if (!f) return;
           f.name = e.target.value.trim() || 'untitled.html';
           f.language = detectLang(f.name, f.content);
-          updateLangUI(f.language);
+          if (state.monaco && state.editor?.getModel()) {
+            state.monaco.editor.setModelLanguage(state.editor.getModel(), f.language);
+          }
           await idbPut('files', f);
           renderFileList();
         };
@@ -1135,21 +1108,6 @@ if (btn && out) {
         document.getElementById('btn-redo').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'redo', null); };
         document.getElementById('btn-suggest').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'editor.action.triggerSuggest', null); };
         document.getElementById('btn-fold-toggle').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'editor.toggleFold', null); };
-
-        document.getElementById('btn-arrow-select-mode').onclick = (e) => {
-          state.arrowSelect = !state.arrowSelect;
-          e.currentTarget.classList.toggle('pill-active', state.arrowSelect);
-          toast(state.arrowSelect ? 'Select ON (arrows extend)' : 'Select OFF (arrows move)');
-        };
-
-        document.querySelectorAll('.touch-move-btn').forEach((b) => {
-          b.onclick = () => moveSingleCursor(b.dataset.move);
-        });
-
-        document.getElementById('btn-copy-code').onclick = () => {
-          navigator.clipboard?.writeText(getCode()).catch(() => {});
-          toast('Copied code');
-        };
 
         document.getElementById('btn-beautify-code').onclick = () => {
           const f = activeFile();
@@ -1163,23 +1121,10 @@ if (btn && out) {
           } catch (err) { toast(err.message); }
         };
 
-        document.getElementById('btn-emmet-expand').onclick = () => {
-          if (!state.editor || !state.monaco) return;
-          const mdl = state.editor.getModel();
-          const pos = state.editor.getPosition();
-          const line = mdl.getValueInRange({ startLineNumber: pos.lineNumber, startColumn: 1, endLineNumber: pos.lineNumber, endColumn: pos.column });
-          const m = line.match(/([a-zA-Z0-9.#-]+)$/);
-          if (!m) { toast('Type tag or .class first'); return; }
-          const tok = m[1];
-          const cls = tok.includes('.') ? tok.split('.').slice(1).join(' ') : '';
-          const tag = tok.split('.')[0] || 'div';
-          const out = `<${tag}${cls ? ` class="${cls}"` : ''}></${tag}>`;
-          state.editor.executeEdits('emmet', [{
-            range: new state.monaco.Range(pos.lineNumber, pos.column - tok.length, pos.lineNumber, pos.column),
-            text: out
-          }]);
-          state.editor.focus();
-        };
+        document.getElementById('btn-arrow-select-mode').onclick = toggleSelectMode;
+        document.querySelectorAll('.arrow-key-btn').forEach((b) => {
+          b.onclick = () => moveWithArrows(b.dataset.move);
+        });
 
         document.getElementById('btn-toggle-find').onclick = () => {
           findBar.classList.toggle('hidden');
@@ -1188,22 +1133,22 @@ if (btn && out) {
         document.getElementById('btn-close-find').onclick = () => findBar.classList.add('hidden');
         findInput.oninput = countMatches;
         document.getElementById('btn-find-next').onclick = () => {
-          const matches = countMatches();
-          if (!matches.length || !state.editor) return;
-          state.editor.setSelection(matches[0].range);
-          state.editor.revealRangeInCenter(matches[0].range);
+          const m = countMatches();
+          if (!m.length || !state.editor) return;
+          state.editor.setSelection(m[0].range);
+          state.editor.revealRangeInCenter(m[0].range);
           state.editor.focus();
         };
         document.getElementById('btn-replace-one').onclick = () => {
-          const matches = countMatches();
-          if (!matches.length || !state.editor) return;
-          state.editor.executeEdits('rep', [{ range: matches[0].range, text: replaceInput.value }]);
+          const m = countMatches();
+          if (!m.length || !state.editor) return;
+          state.editor.executeEdits('rep', [{ range: m[0].range, text: replaceInput.value }]);
           countMatches();
         };
         document.getElementById('btn-replace-all').onclick = () => {
-          const matches = countMatches();
-          if (!matches.length || !state.editor) return;
-          state.editor.executeEdits('repAll', matches.map((x) => ({ range: x.range, text: replaceInput.value })));
+          const m = countMatches();
+          if (!m.length || !state.editor) return;
+          state.editor.executeEdits('repAll', m.map((x) => ({ range: x.range, text: replaceInput.value })));
           countMatches();
         };
 
@@ -1211,88 +1156,23 @@ if (btn && out) {
           state.fontSize = Math.max(12, Math.min(24, sz));
           localStorage.setItem('dm_fs', String(state.fontSize));
           document.getElementById('zoom-level-label').textContent = `${state.fontSize}px`;
-          state.editor?.updateOptions({ fontSize: state.fontSize, lineHeight: Math.round(state.fontSize * 1.6) });
+          state.editor?.updateOptions({ fontSize: state.fontSize, lineHeight: Math.round(state.fontSize * 1.65) });
         };
         document.getElementById('btn-zoom-in').onclick = () => setZoom(state.fontSize + 1);
         document.getElementById('btn-zoom-out').onclick = () => setZoom(state.fontSize - 1);
-
-        document.getElementById('btn-toggle-wrap').onclick = () => {
-          state.wrap = !state.wrap;
-          state.editor?.updateOptions({ wordWrap: state.wrap ? 'on' : 'off' });
-          toast(state.wrap ? 'Wrap ON' : 'Wrap OFF');
-        };
 
         document.getElementById('btn-theme-cycle').onclick = () => {
           const order = ['night', 'sepia', 'day'];
           applyTheme(order[(order.indexOf(state.theme) + 1) % order.length]);
         };
 
-        document.getElementById('btn-share-doc').onclick = async () => {
-          const f = activeFile();
-          if (navigator.share && f) {
-            try { await navigator.share({ title: f.name, text: getCode() }); return; } catch (_) {}
-          }
-          navigator.clipboard?.writeText(getCode()).catch(() => {});
-          toast('Copied to clipboard');
-        };
-
         document.getElementById('btn-refresh-preview').onclick = () => renderPreview(true);
 
-        document.getElementById('git-terminal-form').onsubmit = async (e) => {
-          e.preventDefault();
-          const inp = document.getElementById('git-terminal-input');
-          const v = inp.value;
-          inp.value = '';
-          await runGit(v);
-        };
-
-        window.addEventListener('message', (e) => {
-          if (e.data && e.data.dmConsole) appendLog(e.data.level, e.data.args, e.data.time);
-        });
-        document.getElementById('btn-run-active-js').onclick = () => renderPreview(true);
-        document.getElementById('btn-clear-console').onclick = () => {
-          state.consoleLogs = [];
-          document.getElementById('console-log-list').innerHTML = '';
-        };
-        document.getElementById('console-repl-form').onsubmit = (e) => {
-          e.preventDefault();
-          const inp = document.getElementById('console-repl-input');
-          const code = inp.value.trim();
-          if (!code) return;
-          inp.value = '';
-          appendLog('log', ['> ' + code]);
-          const frame = document.getElementById('html-preview-frame');
-          if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ dmEval: true, code }, '*');
-          } else {
-            try { appendLog('log', ['← ' + String((0, eval)(code))]); } catch (err) { appendLog('error', [String(err)]); }
-          }
-        };
-
-        document.getElementById('btn-send-fetch').onclick = async () => {
-          const method = document.getElementById('fetch-method').value;
-          const url = document.getElementById('fetch-url').value.trim();
-          const body = document.getElementById('fetch-body').value;
-          const out = document.getElementById('fetch-response-raw');
-          out.textContent = 'Loading...';
-          try {
-            const opts = { method };
-            if (!['GET', 'HEAD'].includes(method) && body) {
-              opts.headers = { 'Content-Type': 'application/json' };
-              opts.body = body;
-            }
-            const res = await fetch(url, opts);
-            const txt = await res.text();
-            out.textContent = `Status: ${res.status}\n\n${txt}`;
-          } catch (err) {
-            out.textContent = `Error: ${err.message}`;
-          }
-        };
-
+        // Drawer & Drawer Tabs
         document.getElementById('btn-open-drawer').onclick = () => document.getElementById('drawer-overlay').classList.remove('hidden');
-        document.getElementById('active-folder-badge').onclick = () => document.getElementById('drawer-overlay').classList.remove('hidden');
         document.getElementById('btn-close-drawer').onclick = () => document.getElementById('drawer-overlay').classList.add('hidden');
         document.getElementById('drawer-backdrop').onclick = () => document.getElementById('drawer-overlay').classList.add('hidden');
+        document.querySelectorAll('.drawer-tab').forEach((b) => { b.onclick = () => setDrawerTab(b.dataset.dtab); });
 
         document.getElementById('select-project-folder').onchange = (e) => selectFolder(e.target.value);
         document.getElementById('btn-new-folder').onclick = async () => {
@@ -1324,7 +1204,6 @@ if (btn && out) {
           a.click();
           toast(`Saved ${f.name}`);
         };
-
         document.getElementById('btn-quick-open-disk').onclick = () => document.getElementById('fallback-file-input').click();
         document.getElementById('fallback-file-input').onchange = async (e) => {
           const file = e.target.files?.[0];
@@ -1334,16 +1213,60 @@ if (btn && out) {
           await idbPut('files', nf);
           state.files.unshift(nf);
           await selectFile(nf.id);
+          document.getElementById('drawer-overlay').classList.add('hidden');
         };
 
-        window.addEventListener('keydown', (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
-            e.preventDefault();
-            findBar.classList.remove('hidden');
-            findInput.focus();
-            countMatches();
-          }
+        // Git
+        document.getElementById('git-terminal-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('git-terminal-input');
+          const v = inp.value;
+          inp.value = '';
+          await runGit(v);
+        };
+
+        // Console
+        window.addEventListener('message', (e) => {
+          if (e.data && e.data.dmConsole) appendLog(e.data.level, e.data.args, e.data.time);
         });
+        document.getElementById('btn-run-active-js').onclick = () => renderPreview(true);
+        document.getElementById('btn-clear-console').onclick = () => {
+          document.getElementById('console-log-list').innerHTML = '';
+        };
+        document.getElementById('console-repl-form').onsubmit = (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('console-repl-input');
+          const code = inp.value.trim();
+          if (!code) return;
+          inp.value = '';
+          appendLog('log', ['> ' + code]);
+          const frame = document.getElementById('html-preview-frame');
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ dmEval: true, code }, '*');
+          } else {
+            try { appendLog('log', ['← ' + String((0, eval)(code))]); } catch (err) { appendLog('error', [String(err)]); }
+          }
+        };
+
+        // Fetch
+        document.getElementById('btn-send-fetch').onclick = async () => {
+          const method = document.getElementById('fetch-method').value;
+          const url = document.getElementById('fetch-url').value.trim();
+          const body = document.getElementById('fetch-body').value;
+          const out = document.getElementById('fetch-response-raw');
+          out.textContent = 'Loading...';
+          try {
+            const opts = { method };
+            if (!['GET', 'HEAD'].includes(method) && body) {
+              opts.headers = { 'Content-Type': 'application/json' };
+              opts.body = body;
+            }
+            const res = await fetch(url, opts);
+            out.textContent = `Status: ${res.status}\n\n${await res.text()}`;
+          } catch (err) {
+            out.textContent = `Error: ${err.message}`;
+          }
+        };
       }
 
       async function boot() {
