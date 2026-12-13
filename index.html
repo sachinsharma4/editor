@@ -157,11 +157,11 @@
   </style>
 </head>
 <body data-theme="night">
-  <div class="app-shell">
-    <!-- TOP BAR -->
+  <div id="app-shell" class="app-shell">
+    <!-- TOP BAR: DRAWER, FULL-WIDTH FILENAME, SINGLE CODE/PREVIEW TOGGLE, THEME -->
     <header class="theme-surface theme-border border-b px-2 py-2 flex items-center justify-between gap-1.5 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
-        <button id="btn-open-drawer" type="button" class="p-2.5 rounded-xl pill-inactive shrink-0" title="Explorer & Tools">
+        <button id="btn-open-drawer" type="button" class="p-2 rounded-xl pill-inactive shrink-0" title="Explorer & Tools">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
 
@@ -171,19 +171,17 @@
         </div>
       </div>
 
-      <!-- CODE / PREVIEW TOGGLE -->
-      <div class="flex items-center gap-0.5 theme-elevated p-1 rounded-xl border theme-border shrink-0" role="tablist">
-        <button type="button" data-view="editor" class="view-pill px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-active">
-          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-          <span>Code</span>
-        </button>
-        <button type="button" data-view="preview" class="view-pill px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 pill-inactive">
-          <i data-lucide="play" class="w-3.5 h-3.5"></i>
-          <span>Preview</span>
-        </button>
-      </div>
+      <!-- SINGLE COLLAPSED TOGGLE BUTTON (EDITOR <-> PREVIEW) -->
+      <button
+        id="btn-toggle-preview"
+        type="button"
+        class="px-3 py-1.5 rounded-xl text-xs font-semibold btn-accent flex items-center gap-1.5 shrink-0"
+      >
+        <i id="toggle-preview-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
+        <span id="toggle-preview-label">Preview</span>
+      </button>
 
-      <button id="btn-theme-cycle" type="button" class="p-2.5 rounded-xl pill-inactive shrink-0" title="Switch Theme">
+      <button id="btn-theme-cycle" type="button" class="p-2 rounded-xl pill-inactive shrink-0" title="Switch Theme">
         <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
       </button>
     </header>
@@ -197,7 +195,7 @@
         <button id="btn-redo" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
           <i data-lucide="redo-2" class="w-3.5 h-3.5"></i><span>Redo</span>
         </button>
-        <button id="btn-suggest" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1" title="Trigger Emmet & Code Suggestions">
+        <button id="btn-suggest" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1" title="Show Suggestions & Emmet">
           <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i><span>Suggest</span>
         </button>
         <button id="btn-fold-toggle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-surface border theme-border flex items-center gap-1">
@@ -255,26 +253,43 @@
       </section>
     </main>
 
-    <!-- BOTTOM BAR: SELECT (DOUBLE-CLICK = SELECT ALL) + ARROW KEYS -->
-    <footer class="theme-surface theme-border border-t px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
+    <!-- BOTTOM BAR: SELECT + COPY + PASTE + ARROW KEYS (HIDDEN WHEN KEYBOARD IS OPEN) -->
+    <footer id="bottom-action-bar" class="theme-surface theme-border border-t px-2 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 min-w-0">
         <button
           id="btn-arrow-select-mode"
           type="button"
-          title="Tap to toggle Select mode · Double-tap for Select All"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1.5 shrink-0 select-none"
+          title="Tap for Select mode · Double-tap for Select All"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
         >
-          <i data-lucide="text-select" class="w-4 h-4"></i>
+          <i data-lucide="text-select" class="w-3.5 h-3.5"></i>
           <span>Select</span>
         </button>
-        <span id="stat-counts" class="hidden sm:inline text-[11px] font-mono theme-text-muted truncate">0 lines</span>
+        <button
+          id="btn-copy-sel"
+          type="button"
+          title="Copy selection"
+          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+        >
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy</span>
+        </button>
+        <button
+          id="btn-paste-sel"
+          type="button"
+          title="Paste clipboard"
+          class="px-2 py-1.5 rounded-xl text-xs font-semibold theme-elevated border theme-border flex items-center gap-1 shrink-0 select-none"
+        >
+          <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+          <span>Paste</span>
+        </button>
       </div>
 
-      <div class="flex items-center gap-1.5 font-mono text-sm shrink-0">
-        <button type="button" data-move="left" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Left">←</button>
-        <button type="button" data-move="down" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Down">↓</button>
-        <button type="button" data-move="up" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Up">↑</button>
-        <button type="button" data-move="right" class="arrow-key-btn px-3 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Right">→</button>
+      <div class="flex items-center gap-1 font-mono text-sm shrink-0">
+        <button type="button" data-move="left" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Left">←</button>
+        <button type="button" data-move="down" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Down">↓</button>
+        <button type="button" data-move="up" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Up">↑</button>
+        <button type="button" data-move="right" class="arrow-key-btn px-2.5 py-1.5 rounded-xl theme-elevated border theme-border font-semibold active:scale-95" aria-label="Right">→</button>
       </div>
     </footer>
   </div>
@@ -292,7 +307,7 @@
         <button id="btn-close-drawer" type="button" class="p-1.5 rounded-lg pill-inactive"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <!-- Drawer Tabs: Files / Console / Git / Fetch / Plugins -->
+      <!-- Drawer Tabs -->
       <div class="p-1.5 theme-elevated theme-border border-b grid grid-cols-5 gap-1 text-[11px] font-semibold">
         <button type="button" data-dtab="files" class="drawer-tab py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 pill-active">
           <i data-lucide="files" class="w-3.5 h-3.5"></i><span>Files</span>
@@ -362,18 +377,31 @@
         <pre id="fetch-response-raw" class="flex-1 min-h-[140px] overflow-auto p-2.5 rounded-xl theme-elevated border theme-border font-mono text-xs whitespace-pre-wrap break-all">Ready.</pre>
       </div>
 
-      <!-- TAB 5: VSCODIUM / OPEN VSX PLUGINS -->
+      <!-- TAB 5: AUTO-SUGGEST TOGGLE + VSCODIUM / OPEN VSX PLUGINS -->
       <div id="dpanel-plugins" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
         <div class="p-2.5 theme-border border-b space-y-2">
+          <!-- Toggle for Automatic Suggestions (OFF by default; manual via Suggest button) -->
+          <div class="p-2 rounded-xl theme-elevated border theme-border flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold">Automatic Suggestions</div>
+              <div class="text-[10px] theme-text-muted">Off by default — tap Suggest button anytime</div>
+            </div>
+            <button
+              id="btn-toggle-auto-suggest"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 theme-surface border theme-border"
+            >OFF</button>
+          </div>
+
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">VSCodium / Open VSX Registry</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">VSCodium / Open VSX</span>
             <span id="installed-plugin-count" class="text-[11px] font-mono px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent);">0 active</span>
           </div>
           <form id="plugin-search-form" class="flex gap-1.5">
             <input
               id="plugin-search-input"
               type="text"
-              placeholder="Search Open VSX (e.g. prettier, eslint, tailwind)..."
+              placeholder="Search Open VSX (prettier, tailwind...)..."
               class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl theme-elevated border theme-border text-xs focus:outline-none"
             />
             <button type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-semibold shrink-0">Search</button>
@@ -417,6 +445,8 @@
         'zoom-in': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>',
         'zoom-out': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>',
         'text-select': '<path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 12h6"/><path d="M12 9v6"/>',
+        'copy': '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+        'clipboard-paste': '<path d="M15 2H9a1 1 0 0 0-1 1v2c0 .6.4 1 1 1h6c.6 0 1-.4 1-1V3a1 1 0 0 0-1-1Z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M11 14h10"/><path d="m18 11 3 3-3 3"/>',
         'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
         'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
         'trash-2': '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>'
@@ -442,7 +472,7 @@
           namespace: 'esbenp',
           name: 'prettier-vscode',
           displayName: 'Prettier - Code formatter',
-          description: 'Formats HTML, CSS, JS, JSON, and Markdown on save or Format tap.',
+          description: 'Formats HTML, CSS, JS, JSON, and Markdown on Format tap.',
           version: '11.0.0'
         },
         {
@@ -450,7 +480,7 @@
           namespace: 'formulahendry',
           name: 'auto-close-tag',
           displayName: 'Auto Close Tag',
-          description: 'Automatically inserts closing HTML/XML tags when typing >.',
+          description: 'Automatically closes brackets/quotes in Monaco.',
           version: '0.5.15'
         },
         {
@@ -458,7 +488,7 @@
           namespace: 'bradlc',
           name: 'vscode-tailwindcss',
           displayName: 'Tailwind CSS IntelliSense',
-          description: 'Adds utility class completions inside HTML class attributes.',
+          description: 'Adds utility completions inside class attributes (via Suggest).',
           version: '0.14.0'
         },
         {
@@ -474,7 +504,7 @@
           namespace: 'christian-kohler',
           name: 'path-intellisense',
           displayName: 'Project File Path IntelliSense',
-          description: 'Autocompletes sibling filenames in <link href> and <script src>.',
+          description: 'Suggests sibling filenames in href and src (via Suggest).',
           version: '2.9.0'
         }
       ];
@@ -494,7 +524,7 @@
 <body>
   <main class="card">
     <h1>DevMark Studio</h1>
-    <p>Type Emmet like div.box>h2+p directly in the editor for live suggestions.</p>
+    <p>Tap Suggest for Emmet. Selecting across folded lines and pressing Backspace deletes the whole selection.</p>
     <button id="btn">Test Console</button>
   </main>
   <script src="app.js"><\/script>
@@ -530,12 +560,12 @@ if (btn) {
         json: {
           name: 'data.json',
           language: 'json',
-          content: `{\n  "app": "DevMark Studio",\n  "emmetInMonaco": true\n}`
+          content: `{\n  "app": "DevMark Studio",\n  "autoSuggestDefault": false\n}`
         },
         markdown: {
           name: 'README.md',
           language: 'markdown',
-          content: `# Notes\n\n- Double-tap **Select** to Select All.\n- Type Emmet abbreviations directly in Monaco for autocomplete.\n- Open the drawer **Plugins** tab to add VSCodium / Open VSX extensions.`
+          content: `# Notes\n\n- Single-tap **Select** to extend with arrows; double-tap for Select All.\n- **Copy** & **Paste** sit right next to **Select**.\n- Automatic suggestions are **OFF** until you tap **Suggest** or enable them in **Plugins**.`
         }
       };
 
@@ -543,9 +573,11 @@ if (btn) {
         theme: localStorage.getItem('dm_theme') || 'night',
         view: 'editor',
         fontSize: Number(localStorage.getItem('dm_fs')) || 15,
+        autoSuggest: localStorage.getItem('dm_auto_suggest') === 'true',
         selectMode: false,
         selectAnchor: null,
         lastSelectTapTime: 0,
+        lastSelection: null,
         folders: [],
         activeFolderId: null,
         files: [],
@@ -564,6 +596,23 @@ if (btn) {
       const findBar = document.getElementById('find-replace-bar');
       const findInput = document.getElementById('input-find-query');
       const replaceInput = document.getElementById('input-replace-query');
+
+      // Virtual Keyboard Viewport Adjustment: prevents keyboard from eating space & hides bottom bar while open
+      function handleViewportResize() {
+        const shell = document.getElementById('app-shell');
+        const bottomBar = document.getElementById('bottom-action-bar');
+        const vv = window.visualViewport;
+        if (!vv || !shell) return;
+
+        shell.style.height = `${vv.height}px`;
+        shell.style.transform = `translateY(${vv.offsetTop}px)`;
+
+        const keyboardLikelyOpen = (window.innerHeight - vv.height) > 120;
+        bottomBar.classList.toggle('hidden', keyboardLikelyOpen);
+        if (state.editor) {
+          setTimeout(() => state.editor.layout(), 20);
+        }
+      }
 
       // IndexedDB
       let db = null;
@@ -615,7 +664,7 @@ if (btn) {
         el.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold theme-surface border theme-border-strong shadow-lg';
         el.textContent = msg;
         box.appendChild(el);
-        setTimeout(() => el.remove(), 2000);
+        setTimeout(() => el.remove(), 1800);
       }
 
       function detectLang(name, content = '') {
@@ -661,7 +710,7 @@ if (btn) {
       }
 
       /* -------------------------------------------------------------------
-         DIRECT MONACO EMMET COMPLETION ENGINE (HTML & CSS)
+         EMMET COMPLETION ENGINE (HTML & CSS)
          ------------------------------------------------------------------- */
       const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
@@ -707,8 +756,7 @@ if (btn) {
             const clsAttr = classes.length ? ` class="${classes.join(' ').split('$').join(idx)}"` : '';
             const inner = txt ? txt.split('$').join(idx) : `\${${tabIndex++}}`;
             if (VOID_TAGS.has(tag.toLowerCase())) {
-              const extra = tag === 'a' ? ' href="$' + tabIndex++ + '"' : tag === 'img' ? ' src="$' + tabIndex++ + '" alt="$' + tabIndex++ + '"' : '';
-              out.push(`<${tag}${idAttr}${clsAttr}${extra} />`);
+              out.push(`<${tag}${idAttr}${clsAttr} />`);
             } else {
               const extra = tag === 'a' ? ` href="\${${tabIndex++}}"` : tag === 'button' ? ' type="button"' : '';
               out.push(`<${tag}${idAttr}${clsAttr}${extra}>${inner}</${tag}>`);
@@ -764,9 +812,8 @@ if (btn) {
         const Kind = m.languages.CompletionItemKind;
         const Rule = m.languages.CompletionItemInsertTextRule.InsertAsSnippet;
 
-        // HTML Emmet Provider inside Monaco Autocomplete
         m.languages.registerCompletionItemProvider('html', {
-          triggerCharacters: ['!', '.', '#', '>', '+', '*', ':', 'a', 'b', 'c', 'd', 'f', 'h', 'i', 'l', 'm', 'n', 'p', 's', 'u'],
+          triggerCharacters: ['!', '.', '#', '>', '+', '*'],
           provideCompletionItems(model, position) {
             const lineBefore = model.getValueInRange({
               startLineNumber: position.lineNumber,
@@ -776,54 +823,11 @@ if (btn) {
             });
 
             const suggestions = [];
-
-            // Path IntelliSense plugin for <link href> and <script src>
-            if (isPluginEnabled('christian-kohler.path-intellisense') && /(href|src)=["'][^"']*$/.test(lineBefore)) {
-              const word = model.getWordUntilPosition(position);
-              const range = {
-                startLineNumber: position.lineNumber,
-                endLineNumber: position.lineNumber,
-                startColumn: word.startColumn,
-                endColumn: word.endColumn
-              };
-              folderFiles().forEach((f) => {
-                suggestions.push({
-                  label: f.name,
-                  kind: Kind.File,
-                  insertText: f.name,
-                  detail: 'Project File',
-                  range
-                });
-              });
-            }
-
-            // Tailwind CSS IntelliSense plugin inside class="..."
-            if (isPluginEnabled('bradlc.vscode-tailwindcss') && /class=["'][^"']*$/.test(lineBefore)) {
-              const word = model.getWordUntilPosition(position);
-              const range = {
-                startLineNumber: position.lineNumber,
-                endLineNumber: position.lineNumber,
-                startColumn: word.startColumn,
-                endColumn: word.endColumn
-              };
-              ['flex', 'items-center', 'justify-between', 'grid', 'gap-4', 'p-4', 'rounded-xl', 'text-sm', 'font-semibold', 'bg-indigo-600', 'text-white'].forEach((tw) => {
-                suggestions.push({
-                  label: tw,
-                  kind: Kind.Value,
-                  insertText: tw,
-                  detail: 'Tailwind CSS',
-                  range
-                });
-              });
-            }
-
-            // Dynamic Emmet abbreviation expansion
             const emmetMatch = lineBefore.match(/(?:^|[\s>])([a-zA-Z.#!][a-zA-Z0-9.#>+*$:\-_[\]="'{}]*)$/);
             if (emmetMatch) {
               const abbr = emmetMatch[1];
               const expanded = expandHtmlEmmetSnippet(abbr);
               if (expanded) {
-                const startColumn = position.column - abbr.length;
                 suggestions.unshift({
                   label: `${abbr}  (Emmet)`,
                   filterText: abbr,
@@ -832,18 +836,16 @@ if (btn) {
                   insertText: expanded,
                   insertTextRules: Rule,
                   detail: 'Emmet Abbreviation',
-                  documentation: { value: '```html\n' + expanded.replace(/\$\{\d+:?([^}]*)\}/g, '$1').replace(/\$\d+/g, '') + '\n```' },
                   range: {
                     startLineNumber: position.lineNumber,
                     endLineNumber: position.lineNumber,
-                    startColumn,
+                    startColumn: position.column - abbr.length,
                     endColumn: position.column
                   }
                 });
               }
             }
 
-            // Common Emmet presets always discoverable
             const word = model.getWordUntilPosition(position);
             const wordRange = {
               startLineNumber: position.lineNumber,
@@ -851,20 +853,15 @@ if (btn) {
               startColumn: word.startColumn,
               endColumn: word.endColumn
             };
-            [
-              { abbr: 'div.container', detail: 'Emmet: <div class="container">' },
-              { abbr: 'ul>li*3', detail: 'Emmet: <ul> with 3 <li> items' },
-              { abbr: 'section.card>h2+p', detail: 'Emmet: Card with heading & paragraph' },
-              { abbr: 'form>input+button', detail: 'Emmet: Form with input & button' }
-            ].forEach((item) => {
-              const exp = expandHtmlEmmetSnippet(item.abbr);
+            ['div.container', 'ul>li*3', 'section.card>h2+p', 'form>input+button'].forEach((abbr) => {
+              const exp = expandHtmlEmmetSnippet(abbr);
               if (exp) {
                 suggestions.push({
-                  label: item.abbr,
+                  label: abbr,
                   kind: Kind.Snippet,
                   insertText: exp,
                   insertTextRules: Rule,
-                  detail: item.detail,
+                  detail: 'Emmet Preset',
                   range: wordRange
                 });
               }
@@ -874,48 +871,48 @@ if (btn) {
           }
         });
 
-        // CSS Emmet Provider inside Monaco Autocomplete
         m.languages.registerCompletionItemProvider('css', {
           provideCompletionItems(model, position) {
             const word = model.getWordUntilPosition(position);
-            const token = word.word;
             const range = {
               startLineNumber: position.lineNumber,
               endLineNumber: position.lineNumber,
               startColumn: word.startColumn,
               endColumn: word.endColumn
             };
-            const suggestions = Object.entries(CSS_EMMET_SNIPPETS).map(([abbr, css]) => ({
-              label: `${abbr}  →  ${css}`,
-              filterText: abbr,
-              kind: Kind.Snippet,
-              insertText: css,
-              detail: 'CSS Emmet',
-              range
-            }));
-
-            const unitMatch = token.match(/^(m|p|w|h|gap|br|fz)(\d+)(rem|em|px|%)?$/);
-            if (unitMatch) {
-              const propMap = { m: 'margin', p: 'padding', w: 'width', h: 'height', gap: 'gap', br: 'border-radius', fz: 'font-size' };
-              const css = `${propMap[unitMatch[1]]}: ${unitMatch[2]}${unitMatch[3] || 'px'};`;
-              suggestions.unshift({
-                label: `${token}  →  ${css}`,
-                filterText: token,
-                sortText: '0000',
+            return {
+              suggestions: Object.entries(CSS_EMMET_SNIPPETS).map(([abbr, css]) => ({
+                label: `${abbr}  →  ${css}`,
+                filterText: abbr,
                 kind: Kind.Snippet,
                 insertText: css,
-                detail: 'CSS Emmet Unit',
+                detail: 'CSS Emmet',
                 range
-              });
-            }
-            return { suggestions };
+              }))
+            };
           }
         });
       }
 
       /* -------------------------------------------------------------------
-         VSCODIUM / OPEN VSX PLUGINS MANAGER
+         AUTO-SUGGEST TOGGLE & VSCODIUM / OPEN VSX PLUGINS
          ------------------------------------------------------------------- */
+      function applySuggestOption() {
+        if (!state.editor) return;
+        state.editor.updateOptions({
+          quickSuggestions: state.autoSuggest ? { other: true, comments: false, strings: true } : false,
+          suggestOnTriggerCharacters: state.autoSuggest
+        });
+        const btn = document.getElementById('btn-toggle-auto-suggest');
+        if (btn) {
+          btn.textContent = state.autoSuggest ? 'ON' : 'OFF';
+          btn.classList.toggle('btn-accent', state.autoSuggest);
+          btn.classList.toggle('theme-surface', !state.autoSuggest);
+          btn.classList.toggle('border', !state.autoSuggest);
+          btn.classList.toggle('theme-border', !state.autoSuggest);
+        }
+      }
+
       function isPluginEnabled(id) {
         return state.installedPlugins.includes(id);
       }
@@ -989,7 +986,6 @@ if (btn) {
           renderPluginList();
           return;
         }
-
         container.innerHTML = `<div class="p-4 text-center text-xs theme-text-muted">Searching Open VSX Registry...</div>`;
         try {
           const res = await fetch(`https://open-vsx.org/api/-/search?query=${encodeURIComponent(q)}&size=15`);
@@ -1010,12 +1006,12 @@ if (btn) {
           );
           state.pluginCatalog = filtered.length ? filtered : [...CURATED_VSCODIUM_PLUGINS];
           renderPluginList();
-          toast('Showing offline VSCodium plugin catalog');
+          toast('Showing offline VSCodium catalog');
         }
       }
 
       /* -------------------------------------------------------------------
-         MONACO THEMES, EDITOR & SELECTION
+         MONACO THEMES, SELECTION & FOLD-SAFE BACKSPACE DELETION
          ------------------------------------------------------------------- */
       function registerThemes(m) {
         m.editor.defineTheme('dm-night', {
@@ -1071,6 +1067,26 @@ if (btn) {
         return `dm-${state.theme}`;
       }
 
+      /* Deletes a selection range directly on the model so folded lines inside
+         the selection range are removed cleanly in a single backspace/delete. */
+      function deleteRangeDirectly(range) {
+        if (!state.editor || !range) return false;
+        const mdl = state.editor.getModel();
+        if (!mdl) return false;
+        const start = range.getStartPosition();
+        const end = range.getEndPosition();
+        if (start.lineNumber === end.lineNumber && start.column === end.column) return false;
+
+        state.editor.pushUndoStop();
+        state.editor.executeEdits('delete-folded-selection', [{ range, text: '' }]);
+        state.editor.pushUndoStop();
+        state.editor.setPosition(start);
+        state.editor.revealPosition(start);
+        state.lastSelection = null;
+        state.selectAnchor = null;
+        return true;
+      }
+
       function initMonaco() {
         return new Promise((resolve) => {
           const host = document.getElementById('monaco-editor-host');
@@ -1110,20 +1126,39 @@ if (btn) {
               showFoldingControls: 'always',
               lineDecorationsWidth: 24,
               lineNumbersMinChars: 3,
-              quickSuggestions: { other: true, comments: false, strings: true },
-              suggestOnTriggerCharacters: true,
+              quickSuggestions: state.autoSuggest ? { other: true, comments: false, strings: true } : false,
+              suggestOnTriggerCharacters: state.autoSuggest,
               tabSize: 2,
               scrollBeyondLastLine: false
             });
 
+            applySuggestOption();
             applyPluginEffects();
+
+            // Track latest non-empty selection so mobile virtual backspace also catches it
+            state.editor.onDidChangeCursorSelection((e) => {
+              if (e.selection && !e.selection.isEmpty()) {
+                state.lastSelection = e.selection;
+              }
+            });
+
+            // Intercept Backspace on any active selection (including across folded lines)
+            state.editor.onKeyDown((e) => {
+              if (e.keyCode === m.KeyCode.Backspace) {
+                const sel = state.editor.getSelection();
+                if (sel && !sel.isEmpty()) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  deleteRangeDirectly(sel);
+                }
+              }
+            });
 
             state.editor.onDidChangeModelContent(() => {
               if (state.suppressChange) return;
               const f = activeFile();
               if (!f) return;
               f.content = state.editor.getValue();
-              updateMetrics();
               scheduleSave();
               if (!findBar.classList.contains('hidden')) countMatches();
               if (state.view === 'preview') renderPreview(false);
@@ -1160,7 +1195,6 @@ if (btn) {
           state.editor.executeEdits('api', [{ range: state.editor.getModel().getFullModelRange(), text }]);
           state.editor.pushUndoStop();
         }
-        updateMetrics();
         scheduleSave();
       }
 
@@ -1178,9 +1212,9 @@ if (btn) {
         const fullRange = mdl.getFullModelRange();
         setSelectModeUI(true);
         state.selectAnchor = { lineNumber: 1, column: 1 };
-        state.editor.setSelection(
-          new state.monaco.Selection(1, 1, fullRange.endLineNumber, fullRange.endColumn)
-        );
+        const sel = new state.monaco.Selection(1, 1, fullRange.endLineNumber, fullRange.endColumn);
+        state.lastSelection = sel;
+        state.editor.setSelection(sel);
         state.editor.focus();
         toast('Selected all');
       }
@@ -1205,11 +1239,48 @@ if (btn) {
           } else if (pos) {
             state.selectAnchor = { lineNumber: pos.lineNumber, column: pos.column };
           }
-          toast('Select ON (double-tap for Select All)');
+          toast('Select ON (double-tap = All)');
         } else {
           state.selectAnchor = null;
           toast('Select OFF');
         }
+      }
+
+      async function copySelection() {
+        if (!state.editor) return;
+        const sel = state.editor.getSelection();
+        const mdl = state.editor.getModel();
+        if (!sel || sel.isEmpty() || !mdl) {
+          toast('Nothing selected');
+          return;
+        }
+        const text = mdl.getValueInRange(sel);
+        try {
+          await navigator.clipboard.writeText(text);
+          toast('Copied');
+        } catch (_) {
+          state.editor.focus();
+          state.editor.trigger('ui', 'editor.action.clipboardCopyAction', null);
+          toast('Copied');
+        }
+      }
+
+      async function pasteAtCursor() {
+        if (!state.editor) return;
+        const sel = state.editor.getSelection();
+        try {
+          const clip = await navigator.clipboard.readText();
+          if (clip !== undefined) {
+            state.editor.pushUndoStop();
+            state.editor.executeEdits('paste-btn', [{ range: sel, text: clip }]);
+            state.editor.pushUndoStop();
+            state.editor.focus();
+            toast('Pasted');
+            return;
+          }
+        } catch (_) {}
+        state.editor.focus();
+        state.editor.trigger('ui', 'editor.action.clipboardPasteAction', null);
       }
 
       function moveWithArrows(dir) {
@@ -1238,26 +1309,20 @@ if (btn) {
           if (!state.selectAnchor) {
             state.selectAnchor = { lineNumber: sel.selectionStartLineNumber, column: sel.selectionStartColumn };
           }
-          state.editor.setSelection(
-            new state.monaco.Selection(
-              state.selectAnchor.lineNumber,
-              state.selectAnchor.column,
-              line,
-              col
-            )
+          const nextSel = new state.monaco.Selection(
+            state.selectAnchor.lineNumber,
+            state.selectAnchor.column,
+            line,
+            col
           );
+          state.lastSelection = nextSel;
+          state.editor.setSelection(nextSel);
         } else {
           state.editor.setPosition({ lineNumber: line, column: col });
         }
 
         state.editor.revealPosition({ lineNumber: line, column: col });
         state.editor.focus();
-      }
-
-      function updateMetrics() {
-        const v = getCode();
-        const lines = v.split('\n').length;
-        document.getElementById('stat-counts').textContent = `${lines} lines`;
       }
 
       function scheduleSave() {
@@ -1419,6 +1484,7 @@ if (btn) {
         if (!f) return;
         state.activeFileId = f.id;
         state.selectAnchor = null;
+        state.lastSelection = null;
         localStorage.setItem('dm_file', f.id);
         document.getElementById('input-filename').value = f.name;
         if (state.editor && state.monaco) {
@@ -1426,7 +1492,6 @@ if (btn) {
           if (mdl && state.editor.getModel() !== mdl) state.editor.setModel(mdl);
           state.monaco.editor.setModelLanguage(state.editor.getModel(), f.language);
         }
-        updateMetrics();
         renderFileList();
         if (state.view === 'preview') renderPreview(false);
       }
@@ -1493,11 +1558,18 @@ if (btn) {
 
       function setView(v) {
         state.view = v;
-        document.querySelectorAll('.view-pill').forEach((b) => {
-          const on = b.dataset.view === v;
-          b.classList.toggle('pill-active', on);
-          b.classList.toggle('pill-inactive', !on);
-        });
+        const btn = document.getElementById('btn-toggle-preview');
+        const lbl = document.getElementById('toggle-preview-label');
+        const icn = document.getElementById('toggle-preview-icon');
+        if (v === 'preview') {
+          lbl.textContent = 'Code';
+          icn.setAttribute('data-lucide', 'code-2');
+        } else {
+          lbl.textContent = 'Preview';
+          icn.setAttribute('data-lucide', 'play');
+        }
+        renderIcons(btn);
+
         document.getElementById('pane-editor').classList.toggle('hidden', v !== 'editor');
         document.getElementById('pane-editor').classList.toggle('flex', v === 'editor');
         document.getElementById('pane-preview').classList.toggle('hidden', v !== 'preview');
@@ -1522,6 +1594,7 @@ if (btn) {
           state.unreadErrors = 0;
           document.getElementById('console-badge').classList.add('hidden');
         } else if (tab === 'plugins') {
+          applySuggestOption();
           renderPluginList();
         }
       }
@@ -1546,6 +1619,11 @@ if (btn) {
       }
 
       function wire() {
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', handleViewportResize);
+          window.visualViewport.addEventListener('scroll', handleViewportResize);
+        }
+
         document.getElementById('input-filename').onchange = async (e) => {
           const f = activeFile();
           if (!f) return;
@@ -1558,11 +1636,16 @@ if (btn) {
           renderFileList();
         };
 
-        document.querySelectorAll('.view-pill').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
+        document.getElementById('btn-toggle-preview').onclick = () => {
+          setView(state.view === 'editor' ? 'preview' : 'editor');
+        };
 
         document.getElementById('btn-undo').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'undo', null); };
         document.getElementById('btn-redo').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'redo', null); };
-        document.getElementById('btn-suggest').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'editor.action.triggerSuggest', null); };
+        document.getElementById('btn-suggest').onclick = () => {
+          state.editor?.focus();
+          state.editor?.trigger('ui', 'editor.action.triggerSuggest', null);
+        };
         document.getElementById('btn-fold-toggle').onclick = () => { state.editor?.focus(); state.editor?.trigger('ui', 'editor.toggleFold', null); };
 
         document.getElementById('btn-beautify-code').onclick = () => {
@@ -1577,13 +1660,15 @@ if (btn) {
           } catch (err) { toast(err.message); }
         };
 
-        // Select button: single tap toggles Select mode; double-tap / double-click triggers Select All
         const selectBtn = document.getElementById('btn-arrow-select-mode');
         selectBtn.onclick = handleSelectButtonTap;
         selectBtn.ondblclick = (e) => {
           e.preventDefault();
           selectAllInEditor();
         };
+
+        document.getElementById('btn-copy-sel').onclick = copySelection;
+        document.getElementById('btn-paste-sel').onclick = pasteAtCursor;
 
         document.querySelectorAll('.arrow-key-btn').forEach((b) => {
           b.onclick = () => moveWithArrows(b.dataset.move);
@@ -1636,6 +1721,13 @@ if (btn) {
         document.getElementById('btn-close-drawer').onclick = () => document.getElementById('drawer-overlay').classList.add('hidden');
         document.getElementById('drawer-backdrop').onclick = () => document.getElementById('drawer-overlay').classList.add('hidden');
         document.querySelectorAll('.drawer-tab').forEach((b) => { b.onclick = () => setDrawerTab(b.dataset.dtab); });
+
+        document.getElementById('btn-toggle-auto-suggest').onclick = () => {
+          state.autoSuggest = !state.autoSuggest;
+          localStorage.setItem('dm_auto_suggest', String(state.autoSuggest));
+          applySuggestOption();
+          toast(`Auto-suggest ${state.autoSuggest ? 'ON' : 'OFF'}`);
+        };
 
         document.getElementById('select-project-folder').onchange = (e) => selectFolder(e.target.value);
         document.getElementById('btn-new-folder').onclick = async () => {
@@ -1741,6 +1833,7 @@ if (btn) {
       async function boot() {
         renderIcons();
         wire();
+        handleViewportResize();
 
         let folders = await idbAll('folders');
         let files = await idbAll('files');
