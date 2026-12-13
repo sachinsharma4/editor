@@ -17,6 +17,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-css.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.58.0/min/vs/loader.min.js"></script>
 
   <style>
@@ -349,9 +350,11 @@
           <button id="btn-new-file" type="button" class="px-2.5 py-1.5 rounded-xl btn-accent text-xs font-semibold shrink-0">+ File</button>
         </div>
         <div id="workspace-file-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
-        <div class="p-2.5 theme-elevated theme-border border-t flex items-center gap-2">
-          <button id="btn-quick-open-disk" type="button" class="flex-1 py-1.5 rounded-xl theme-surface border theme-border text-xs font-semibold">Open File</button>
-          <button id="btn-quick-save-disk" type="button" class="flex-1 py-1.5 rounded-xl btn-accent text-xs font-semibold">Download</button>
+        <div class="p-2.5 theme-elevated theme-border border-t grid grid-cols-2 gap-2">
+          <button id="btn-quick-open-disk" type="button" class="py-1.5 rounded-xl theme-surface border theme-border text-xs font-semibold">Open Files</button>
+          <button id="btn-open-folder" type="button" class="py-1.5 rounded-xl theme-surface border theme-border text-xs font-semibold">Open Folder</button>
+          <button id="btn-quick-save-disk" type="button" class="py-1.5 rounded-xl theme-surface border theme-border text-xs font-semibold">Download File</button>
+          <button id="btn-export-zip" type="button" class="py-1.5 rounded-xl btn-accent text-xs font-semibold">Export ZIP</button>
         </div>
       </div>
 
@@ -426,7 +429,8 @@
     </aside>
   </div>
 
-  <input id="fallback-file-input" type="file" accept=".html,.htm,.css,.js,.json,.md,.txt" class="hidden" />
+  <input id="fallback-file-input" type="file" multiple class="hidden" />
+  <input id="folder-input" type="file" webkitdirectory multiple class="hidden" />
   <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
 
   <script>
@@ -685,16 +689,164 @@ if (btn) {
         setTimeout(() => el.remove(), 1800);
       }
 
+      // Extensions VS Code recognises that Monaco may not list itself
+      const EXTRA_LANGS = {
+        html: 'html htm xhtml vue svelte astro', css: 'css', javascript: 'js mjs cjs jsx', typescript: 'ts tsx mts cts',
+        json: 'json jsonc json5 ipynb map webmanifest code-workspace', markdown: 'md markdown mdx',
+        xml: 'xml svg xsd xsl plist csproj', yaml: 'yml yaml', ini: 'ini cfg conf toml properties env editorconfig gitconfig',
+        shell: 'sh bash zsh fish', python: 'py pyw', cpp: 'cpp cc cxx hpp hh ino', c: 'c h'
+      };
+
       function detectLang(name, content = '') {
-        const n = (name || '').toLowerCase();
-        if (n.endsWith('.html') || n.endsWith('.htm')) return 'html';
-        if (n.endsWith('.css')) return 'css';
-        if (n.endsWith('.js') || n.endsWith('.mjs')) return 'javascript';
-        if (n.endsWith('.json')) return 'json';
-        if (n.endsWith('.md')) return 'markdown';
+        const base = (name || '').toLowerCase().split('/').pop();
+        const ext = base.includes('.') ? base.split('.').pop() : '';
+        const langs = state.monaco ? state.monaco.languages.getLanguages() : [];
+        const byName = langs.find((l) => l.filenames?.some((n) => n.toLowerCase() === base));
+        if (byName) return byName.id;
+        const extra = Object.keys(EXTRA_LANGS).find((k) => EXTRA_LANGS[k].split(' ').includes(ext));
+        if (extra) return extra;
+        const byExt = ext && langs.find((l) => l.extensions?.some((e) => e.toLowerCase() === '.' + ext));
+        if (byExt) return byExt.id;
+        if (base === 'dockerfile') return 'dockerfile';
         const t = content.trim();
         if (t.startsWith('<!DOCTYPE') || t.startsWith('<html')) return 'html';
-        return 'markdown';
+        return 'plaintext';
+      }
+
+      const MIME = {
+        png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', jpe: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
+        avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon', svg: 'image/svg+xml',
+        mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', m4a: 'audio/mp4', flac: 'audio/flac',
+        mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', pdf: 'application/pdf'
+      };
+      const mimeOf = (name) => MIME[name.toLowerCase().split('.').pop()] || 'application/octet-stream';
+      const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+      const fileData = (f) => f.raw || f.content || '';
+      const snapshot = () => Object.fromEntries(folderFiles().map((f) => [f.name, f.binary ? `binary:${f.raw.length}:${f.id}` : f.content]));
+
+      // Text stays editable; binary is kept byte-for-byte. Unedited text also keeps its original bytes.
+      function decodeBytes(bytes) {
+        let enc = 'utf-8';
+        if (bytes[0] === 0xff && bytes[1] === 0xfe) enc = 'utf-16le';
+        else if (bytes[0] === 0xfe && bytes[1] === 0xff) enc = 'utf-16be';
+        else if (bytes.subarray(0, 8000).includes(0)) return { binary: true, content: '' };
+        return { binary: false, content: new TextDecoder(enc).decode(bytes) };
+      }
+
+      function uniqueName(name, taken) {
+        let out = name, i = 2;
+        while (taken.has(out)) out = name.replace(/(\.[^./]*)?$/, (ext) => ` (${i})${ext}`), i++;
+        taken.add(out);
+        return out;
+      }
+
+      const safePath = (p) => p.replace(/\\/g, '/').split('/').filter((x) => x && x !== '.' && x !== '..').join('/') || 'untitled';
+
+      async function addFolder(name) {
+        const fld = { id: 'fld_' + Date.now() + Math.random().toString(36).slice(2, 5), name };
+        await idbPut('folders', fld);
+        state.folders.push(fld);
+        return fld;
+      }
+
+      async function storeEntries(entries, folderId) {
+        const taken = new Set(state.files.filter((x) => x.folderId === folderId).map((x) => x.name));
+        let first = null;
+        for (const { path, bytes } of entries) {
+          const name = uniqueName(safePath(path), taken);
+          const { binary, content } = decodeBytes(bytes);
+          const nf = makeFile({ name, content, folderId });
+          Object.assign(nf, { binary, raw: bytes });
+          await idbPut('files', nf);
+          state.files.unshift(nf);
+          if (!first || /(^|\/)(index\.html|readme\.md)$/i.test(name)) first = nf;
+        }
+        return first;
+      }
+
+      const skipEntry = (p) => /(^|\/)(__MACOSX|\.git|node_modules)\/|(^|\/)\.DS_Store$/.test(p);
+
+      async function importFiles(fileList, isFolder) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        toast('Importing...');
+        try {
+          let loose = [], last = null;
+          for (const file of files) {
+            if (!isFolder && /\.zip$/i.test(file.name)) {
+              const zip = await JSZip.loadAsync(file);
+              const items = Object.values(zip.files).filter((z) => !z.dir && !skipEntry(z.name));
+              const entries = [];
+              for (const z of items) entries.push({ path: z.name, bytes: await z.async('uint8array') });
+              if (!entries.length) continue;
+              const fld = await addFolder(file.name.replace(/\.zip$/i, ''));
+              const first = await storeEntries(entries, fld.id);
+              last = { folderId: fld.id, file: first };
+            } else {
+              const path = isFolder ? file.webkitRelativePath.split('/').slice(1).join('/') : file.name;
+              if (isFolder && skipEntry(path)) continue;
+              loose.push({ path, bytes: new Uint8Array(await file.arrayBuffer()) });
+            }
+          }
+          if (loose.length) {
+            const folderId = isFolder ? (await addFolder(files[0].webkitRelativePath.split('/')[0])).id : state.activeFolderId;
+            last = { folderId, file: await storeEntries(loose, folderId) };
+          }
+          if (!last) return toast('Nothing to import');
+          await selectFolder(last.folderId);
+          await selectFile(last.file.id);
+          document.getElementById('drawer-overlay').classList.add('hidden');
+          toast('Imported');
+        } catch (err) {
+          toast(`Import failed: ${err.message}`);
+        }
+      }
+
+      function saveBlob(blob, name) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        toast(`Saved ${name}`);
+      }
+
+      async function exportZip() {
+        const folder = activeFolder();
+        if (!folder || !window.JSZip) return toast('ZIP library unavailable');
+        try {
+          const zip = new JSZip(), taken = new Set();
+          folderFiles().forEach((f) => zip.file(uniqueName(safePath(f.name), taken), fileData(f)));
+          saveBlob(await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' }), `${folder.name.replace(/[\\/:*?"<>|]/g, '_')}.zip`);
+        } catch (err) {
+          toast(`Export failed: ${err.message}`);
+        }
+      }
+
+      // Resolve a relative link from the current file to a file in the project
+      function findLinked(from, href) {
+        try {
+          if (/^([a-z]+:|\/\/|#)/i.test(href)) return null;
+          const path = decodeURIComponent(new URL(href, 'http://p/' + from.split('/').map(encodeURIComponent).join('/')).pathname.slice(1));
+          return folderFiles().find((x) => x.name === path);
+        } catch (_) { return null; }
+      }
+
+      function dataUrl(f) {
+        const bytes = f.raw || new TextEncoder().encode(f.content);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+        return `data:${mimeOf(f.name)};base64,${btoa(bin)}`;
+      }
+
+      function renderNotebook(src) {
+        const nb = JSON.parse(src);
+        const join = (v) => [].concat(v || []).join('');
+        return nb.cells.map((c) => {
+          if (c.cell_type === 'markdown') return marked.parse(join(c.source));
+          const out = (c.outputs || []).map((o) => join(o.text || o.data?.['text/plain'] || o.traceback)).join('\n');
+          return `<pre><code>${esc(join(c.source))}</code></pre>${out ? `<pre>${esc(out)}</pre>` : ''}`;
+        }).join('');
       }
 
       function extForLang(lang) {
@@ -1152,6 +1304,8 @@ if (btn) {
             applyPluginEffects();
             handleViewportResize();
 
+            state.editor.updateOptions({ readOnly: !!cur?.binary });
+
             state.editor.onDidChangeCursorSelection((e) => {
               if (!state.isArrowSelecting) {
                 state.selectAnchor = null;
@@ -1175,8 +1329,9 @@ if (btn) {
             state.editor.onDidChangeModelContent(() => {
               if (state.suppressChange) return;
               const f = activeFile();
-              if (!f) return;
+              if (!f || f.binary) return;
               f.content = state.editor.getValue();
+              delete f.raw;
               scheduleSave();
               if (!findBar.classList.contains('hidden')) countMatches();
               if (state.view === 'preview') renderPreview(false);
@@ -1187,15 +1342,17 @@ if (btn) {
         });
       }
 
+      const modelText = (f) => f.binary ? `Binary file (${f.raw.length} bytes). Open Preview to view it.` : (f.content || '');
+
       function getModel(file) {
         if (!file || !state.monaco) return null;
         let mdl = state.models[file.id];
         if (!mdl || mdl.isDisposed()) {
-          mdl = state.monaco.editor.createModel(file.content || '', file.language);
+          mdl = state.monaco.editor.createModel(modelText(file), file.binary ? 'plaintext' : file.language);
           state.models[file.id] = mdl;
-        } else if (mdl.getValue() !== (file.content || '')) {
+        } else if (mdl.getValue() !== modelText(file)) {
           state.suppressChange = true;
-          mdl.setValue(file.content || '');
+          mdl.setValue(modelText(file));
           state.suppressChange = false;
         }
         return mdl;
@@ -1207,7 +1364,8 @@ if (btn) {
 
       function setCode(text) {
         const f = activeFile();
-        if (f) f.content = text;
+        if (f?.binary) return;
+        if (f) { f.content = text; delete f.raw; }
         if (state.editor && state.editor.getModel()) {
           state.editor.pushUndoStop();
           state.editor.executeEdits('api', [{ range: state.editor.getModel().getFullModelRange(), text }]);
@@ -1355,18 +1513,40 @@ if (btn) {
           document.getElementById('console-log-list').innerHTML = '';
         }
 
-        const siblings = folderFiles();
         const hook = `<script>(function(){function s(v){try{return typeof v==='object'?JSON.stringify(v,null,2):String(v)}catch(_){return String(v)}}['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){window.parent.postMessage({dmConsole:true,level:k,args:Array.from(arguments).map(s),time:new Date().toLocaleTimeString()},'*');if(o)o.apply(console,arguments)}});window.addEventListener('error',function(e){window.parent.postMessage({dmConsole:true,level:'error',args:[e.message],time:new Date().toLocaleTimeString()},'*')});window.addEventListener('message',function(e){if(e.data&&e.data.dmEval){try{var r=(0,eval)(e.data.code);window.parent.postMessage({dmConsole:true,level:'log',args:['← '+s(r)],time:new Date().toLocaleTimeString()},'*')}catch(err){window.parent.postMessage({dmConsole:true,level:'error',args:[String(err)],time:new Date().toLocaleTimeString()},'*')}}})})();<\/script>`;
 
-        if (f.language === 'html') {
+        URL.revokeObjectURL(state.previewUrl);
+        const mime = mimeOf(f.name);
+        const media = /^(image|audio|video)\//.test(mime);
+        if (media || f.binary) {
+          frame.classList.add('hidden');
+          frame.srcdoc = '';
+          rich.classList.remove('hidden');
+          label.textContent = f.name;
+          state.previewUrl = URL.createObjectURL(new Blob([fileData(f)], { type: mime }));
+          const tag = mime.split('/')[0];
+          rich.innerHTML = media
+            ? `<${tag === 'image' ? 'img' : tag} src="${state.previewUrl}" controls style="max-width:100%"></${tag === 'image' ? 'img' : tag}>`
+            : `<p>No preview for this file type. It is stored unchanged and included in exports.</p><a href="${state.previewUrl}" download="${esc(f.name.split('/').pop())}">Download file</a>`;
+        } else if (/\.ipynb$/i.test(f.name)) {
+          frame.classList.add('hidden');
+          rich.classList.remove('hidden');
+          label.textContent = f.name;
+          try { rich.innerHTML = DOMPurify.sanitize(renderNotebook(f.content)); }
+          catch (_) { rich.textContent = 'Could not read this notebook.'; }
+        } else if (f.language === 'html') {
           const html = f.content
             .replace(/<link[^>]*href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
-              const cssFile = siblings.find((x) => x.name === href.replace(/^\.?\//, ''));
-              return cssFile ? `<style>${cssFile.content}</style>` : m;
+              const cssFile = findLinked(f.name, href);
+              return cssFile && cssFile.language === 'css' ? `<style>${cssFile.content}</style>` : m;
             })
             .replace(/<script[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (m, src) => {
-              const jsFile = siblings.find((x) => x.name === src.replace(/^\.?\//, ''));
+              const jsFile = findLinked(f.name, src);
               return jsFile ? `<script>${jsFile.content.replace(/<\/script/gi, '<\\/script')}<\/script>` : m;
+            })
+            .replace(/(<(?:img|audio|video|source)\b[^>]*?\ssrc=)(["'])([^"']+)\2/gi, (m, head, q, src) => {
+              const asset = findLinked(f.name, src);
+              return asset ? `${head}${q}${dataUrl(asset)}${q}` : m;
             });
           rich.classList.add('hidden');
           frame.classList.remove('hidden');
@@ -1376,12 +1556,12 @@ if (btn) {
           rich.classList.add('hidden');
           frame.classList.remove('hidden');
           label.textContent = f.name;
-          frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:1rem">Running <b>${f.name}</b>${hook}<script>${f.content.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
+          frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:1rem">Running <b>${esc(f.name)}</b>${hook}<script>${f.content.replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
         } else if (f.language === 'markdown') {
           frame.classList.add('hidden');
           rich.classList.remove('hidden');
           label.textContent = f.name;
-          const raw = window.marked ? marked.parse(f.content, { gfm: true, breaks: true }) : `<pre>${f.content}</pre>`;
+          const raw = window.marked ? marked.parse(f.content, { gfm: true, breaks: true }) : `<pre>${esc(f.content)}</pre>`;
           rich.innerHTML = window.DOMPurify ? DOMPurify.sanitize(raw) : raw;
         } else {
           frame.classList.add('hidden');
@@ -1442,20 +1622,20 @@ if (btn) {
         }
         if (cmd === 'git status') {
           const head = repo.branches[repo.branch]?.slice(-1)[0]?.files || {};
-          const work = Object.fromEntries(folderFiles().map((f) => [f.name, f.content]));
+          const work = snapshot();
           const changed = Object.keys({ ...head, ...work }).filter((k) => head[k] !== work[k]);
           gitOut(changed.length ? `Changed: ${changed.join(', ')}` : 'Working tree clean');
           return;
         }
         if (cmd === 'git add .') {
-          repo.staged = Object.fromEntries(folderFiles().map((f) => [f.name, f.content]));
+          repo.staged = snapshot();
           await idbPut('git', repo);
           gitOut('Staged all files.', 'var(--success)');
           return;
         }
         const m = cmd.match(/^git commit -m ["'](.+)["']$/);
         if (m) {
-          const snap = repo.staged || Object.fromEntries(folderFiles().map((f) => [f.name, f.content]));
+          const snap = repo.staged || snapshot();
           const oid = Math.random().toString(16).slice(2, 9);
           repo.branches[repo.branch].push({ oid, msg: m[1], files: snap });
           repo.staged = null;
@@ -1498,10 +1678,12 @@ if (btn) {
         if (state.editor && state.monaco) {
           const mdl = getModel(f);
           if (mdl && state.editor.getModel() !== mdl) state.editor.setModel(mdl);
-          state.monaco.editor.setModelLanguage(state.editor.getModel(), f.language);
+          state.monaco.editor.setModelLanguage(state.editor.getModel(), f.binary ? 'plaintext' : f.language);
+          state.editor.updateOptions({ readOnly: !!f.binary });
         }
         renderFileList();
-        if (state.view === 'preview') renderPreview(false);
+        if (f.binary) setView('preview');
+        else if (state.view === 'preview') renderPreview(false);
       }
 
       async function selectFolder(id) {
@@ -1511,7 +1693,7 @@ if (btn) {
         localStorage.setItem('dm_folder', folder.id);
         document.getElementById('drawer-folder-title').textContent = folder.name;
         document.getElementById('select-project-folder').innerHTML = state.folders
-          .map((x) => `<option value="${x.id}" ${x.id === folder.id ? 'selected' : ''}>${x.name}</option>`)
+          .map((x) => `<option value="${x.id}" ${x.id === folder.id ? 'selected' : ''}>${esc(x.name)}</option>`)
           .join('');
         const repo = getRepo(folder.id);
         document.getElementById('git-prompt-prefix').textContent = `${folder.name} (${repo.branch})$`;
@@ -1537,7 +1719,7 @@ if (btn) {
         el.innerHTML = list.map((f) => `
           <div data-id="${f.id}" class="p-2.5 rounded-xl border cursor-pointer flex items-center justify-between gap-2 ${f.id === state.activeFileId ? 'theme-elevated theme-border-strong' : 'theme-surface theme-border'}">
             <div class="min-w-0 flex-1">
-              <div class="text-xs font-semibold truncate">${f.name}</div>
+              <div class="text-xs font-semibold truncate">${esc(f.name)}</div>
               <div class="text-[10px] font-mono theme-text-muted uppercase">${f.language}</div>
             </div>
             <button type="button" data-del="${f.id}" class="p-1.5 rounded-lg pill-inactive"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -1646,6 +1828,7 @@ if (btn) {
           }
           await idbPut('files', f);
           renderFileList();
+          if (state.view === 'preview') renderPreview(false);
         };
 
         document.getElementById('btn-toggle-preview').onclick = () => {
@@ -1774,24 +1957,14 @@ if (btn) {
 
         document.getElementById('btn-quick-save-disk').onclick = () => {
           const f = activeFile();
-          if (!f) return;
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([getCode()], { type: 'text/plain;charset=utf-8' }));
-          a.download = f.name;
-          a.click();
-          toast(`Saved ${f.name}`);
+          if (f) saveBlob(new Blob([fileData(f)], { type: mimeOf(f.name) }), f.name.split('/').pop());
         };
-        document.getElementById('btn-quick-open-disk').onclick = () => document.getElementById('fallback-file-input').click();
-        document.getElementById('fallback-file-input').onchange = async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const text = await file.text();
-          const nf = makeFile({ name: file.name, content: text, folderId: state.activeFolderId });
-          await idbPut('files', nf);
-          state.files.unshift(nf);
-          await selectFile(nf.id);
-          document.getElementById('drawer-overlay').classList.add('hidden');
-        };
+        document.getElementById('btn-export-zip').onclick = exportZip;
+        [['btn-quick-open-disk', 'fallback-file-input', false], ['btn-open-folder', 'folder-input', true]].forEach(([btnId, inputId, isFolder]) => {
+          const input = document.getElementById(inputId);
+          document.getElementById(btnId).onclick = () => input.click();
+          input.onchange = async () => { await importFiles(input.files, isFolder); input.value = ''; };
+        });
 
         // Git
         document.getElementById('git-terminal-form').onsubmit = async (e) => {
