@@ -481,7 +481,20 @@
   <input id="fallback-file-input" type="file" multiple class="hidden" />
   <input id="folder-input" type="file" webkitdirectory multiple class="hidden" />
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
-
+<script>
+  if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("sw.js", { scope: "/" })
+      .then((registration) => {
+        console.log("Service worker registered:", registration.scope);
+      })
+      .catch((error) => {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}
+</script>
   <script type="module">
     import { basicSetup } from 'codemirror';
     import { EditorState, Compartment } from '@codemirror/state';
