@@ -19,10 +19,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 
   <!-- Marked.js (Markdown Parser) -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 
   <!-- DOMPurify (XSS Sanitizer for Markdown) -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.11/dist/purify.min.js"></script>
@@ -41,7 +41,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@isomorphic-git/lightning-fs@4.6.2/dist/lightning-fs.min.js"></script>
 
   <!-- Monaco Editor AMD Loader -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.58.0/min/vs/loader.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
 
   <style>
     :root,
@@ -406,6 +406,14 @@
               <span class="hidden sm:inline">Redo</span>
             </button>
             <div class="h-4 w-px theme-border border-r mx-0.5"></div>
+            <button id="btn-suggest" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border hover:opacity-85 flex items-center gap-1" title="Show Suggestions (Ctrl/Cmd + Space)">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+              <span>Suggest</span>
+            </button>
+            <button id="btn-fold-toggle" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border hover:opacity-85 flex items-center gap-1" title="Fold / Unfold Tag or Block">
+              <i data-lucide="chevrons-down-up" class="w-3.5 h-3.5"></i>
+              <span>Fold</span>
+            </button>
             <button id="btn-copy-code" type="button" class="px-2 py-1 rounded-lg text-xs font-medium theme-surface border theme-border hover:opacity-85 flex items-center gap-1" title="Copy Selection or All">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>Copy</span>
@@ -439,23 +447,23 @@
           </div>
         </div>
 
-        <!-- Mobile Touch Cursor & Range Selection Assist Bar -->
+        <!-- Mobile Touch Cursor, Selection & Multi-Cursor Assist Bar -->
         <div class="md:hidden theme-surface theme-border border-b px-2 py-1 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar shrink-0">
           <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-touch-select-mode" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold theme-elevated border theme-border flex items-center gap-1" title="Tap start and end points in code to select range">
+            <button id="btn-arrow-select-mode" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold theme-elevated border theme-border flex items-center gap-1" title="Extend selection with arrow keys">
               <i data-lucide="text-select" class="w-3.5 h-3.5"></i>
-              <span>Range Select</span>
+              <span>Select</span>
             </button>
-            <button id="btn-touch-focus-kbd" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium theme-elevated border theme-border flex items-center gap-1" title="Focus Editor & Keyboard">
-              <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
-              <span>Focus</span>
+            <button id="btn-add-cursor" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold theme-elevated border theme-border flex items-center gap-1" title="Add cursor (tap again or tap in code to place multi-cursor)">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>+ Cursor</span>
             </button>
           </div>
           <div class="flex items-center gap-1 shrink-0 font-mono text-xs">
-            <button type="button" data-move="left" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move cursor left">←</button>
-            <button type="button" data-move="down" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move cursor down">↓</button>
-            <button type="button" data-move="up" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move cursor up">↑</button>
-            <button type="button" data-move="right" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move cursor right">→</button>
+            <button type="button" data-move="left" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select left">←</button>
+            <button type="button" data-move="down" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select down">↓</button>
+            <button type="button" data-move="up" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select up">↑</button>
+            <button type="button" data-move="right" class="touch-move-btn px-2 py-1 rounded-lg theme-elevated border theme-border" aria-label="Move or select right">→</button>
           </div>
         </div>
 
@@ -880,9 +888,9 @@
         <div class="p-3 rounded-xl theme-elevated border theme-border space-y-1.5">
           <div class="font-semibold text-sm flex items-center justify-between">
             <span>Monaco Editor Engine</span>
-            <span id="diag-monaco-status" class="px-2 py-0.5 rounded-md font-mono text-[11px]" style="background: var(--accent-soft); color: var(--accent);">v0.58.0</span>
+            <span id="diag-monaco-status" class="px-2 py-0.5 rounded-md font-mono text-[11px]" style="background: var(--accent-soft); color: var(--accent);">v0.52.2</span>
           </div>
-          <p class="theme-text-secondary">Mobile-tuned Monaco instance with per-file models, touch range-select/arrow assist, and dynamic theme matching.</p>
+          <p class="theme-text-secondary">Mobile-tuned Monaco instance with per-file models, arrow selection, multi-cursor, tag folding, and autocomplete suggestions.</p>
         </div>
 
         <div class="p-3 rounded-xl theme-elevated border theme-border space-y-1.5">
@@ -987,7 +995,7 @@
     (function () {
       'use strict';
 
-      const MONACO_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.58.0/min';
+      const MONACO_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min';
 
       const STARTER_FILES = {
         html: {
@@ -1003,7 +1011,7 @@
 </head>
 <body>
   <main class="card">
-    <span class="badge">Monaco Mobile + Theme Sync</span>
+    <span class="badge">Monaco + Suggestions + Folding</span>
     <h1>DevMark Studio</h1>
     <p>Edit <code>index.html</code>, <code>style.css</code>, and <code>app.js</code> in the project folder and inspect logs in the Console tab.</p>
     <div class="counter" id="count">0</div>
@@ -1132,16 +1140,16 @@ if (logBtn) {
           language: 'json',
           content: `{
   "appName": "DevMark Studio",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "editorEngine": "monaco-editor",
   "supportedLanguages": ["html", "css", "javascript", "json", "markdown"],
   "features": {
-    "mobileTouchAssist": true,
-    "themeMatchedMonaco": true,
+    "arrowSelection": true,
+    "multiCursor": true,
+    "collapsibleTags": true,
+    "suggestions": true,
     "gitTerminal": true,
-    "emmet": true,
-    "mobileDevConsole": true,
-    "apiFetchTester": true
+    "emmet": true
   }
 }`
         },
@@ -1153,10 +1161,9 @@ if (logBtn) {
 A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, JavaScript, JSON, and Markdown**.
 
 ## Key Features
-- **Mobile Touch Assist**: Use **Range Select** (tap two points to select) and directional cursor buttons on touch screens.
-- **Matched Themes**: Monaco automatically switches between **Night**, **Day**, and **Eye Comfort (Sepia)** to match the app shell.
-- **Git Terminal**: Run \`git init\`, \`git status\`, \`git add .\`, \`git commit -m "..."\`, \`git log\`, \`git branch\`, \`git checkout\`, and \`git reset --hard\`.
-- **Multi-File Project Folders**: Bundle sibling \`index.html\`, \`style.css\`, and \`app.js\` files together automatically in Live Preview.`
+- **Arrow Selection & + Cursor**: Toggle **Select** to select with arrows, or tap **+ Cursor** to place additional cursors.
+- **Collapsible Tags & Suggestions**: Fold/unfold HTML tags and blocks with **Fold**, and trigger autocomplete with **Suggest**.
+- **Git Terminal**: Run \`git init\`, \`git status\`, \`git add .\`, \`git commit -m "..."\`, \`git log\`, \`git branch\`, \`git checkout\`, and \`git reset --hard\`.`
         }
       };
 
@@ -1211,8 +1218,8 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
         view: 'editor',
         wrapLines: true,
         fontSize: Number(localStorage.getItem('devmark_fontsize')) || defaultFontSize(),
-        rangeSelectArmed: false,
-        rangeSelectAnchor: null,
+        arrowExtendSelection: false,
+        addCursorArmed: false,
         folders: [],
         activeFolderId: null,
         files: [],
@@ -1304,7 +1311,7 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
       }
 
       /* -------------------------------------------------------------------
-         MONACO EDITOR INITIALIZATION, MOBILE TOUCH & THEME SYNC
+         MONACO EDITOR INITIALIZATION, SELECTION, MULTI-CURSOR, FOLDING & SUGGESTIONS
          ------------------------------------------------------------------- */
       function mapToMonacoLanguage(lang) {
         if (lang === 'html') return 'html';
@@ -1341,7 +1348,7 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
             'editorLineNumber.activeForeground': '#E2E8F0',
             'editorGutter.background': '#0F1523',
             'editorCursor.foreground': '#6366F1',
-            'editor.selectionBackground': '#6366F138',
+            'editor.selectionBackground': '#6366F144',
             'editor.lineHighlightBackground': '#1B243880'
           }
         });
@@ -1365,7 +1372,7 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
             'editorLineNumber.activeForeground': '#0F172A',
             'editorGutter.background': '#F1F5F9',
             'editorCursor.foreground': '#4F46E5',
-            'editor.selectionBackground': '#4F46E526',
+            'editor.selectionBackground': '#4F46E530',
             'editor.lineHighlightBackground': '#F1F5F999'
           }
         });
@@ -1389,8 +1396,79 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
             'editorLineNumber.activeForeground': '#3D3226',
             'editorGutter.background': '#EFE5CE',
             'editorCursor.foreground': '#B45309',
-            'editor.selectionBackground': '#B4530929',
+            'editor.selectionBackground': '#B4530933',
             'editor.lineHighlightBackground': '#EDE2C899'
+          }
+        });
+      }
+
+      function registerCompletionProviders(monacoInstance) {
+        const Kind = monacoInstance.languages.CompletionItemKind;
+        const Rule = monacoInstance.languages.CompletionItemInsertTextRule.InsertAsSnippet;
+
+        monacoInstance.languages.registerCompletionItemProvider('html', {
+          triggerCharacters: ['<', ' ', '"', '.'],
+          provideCompletionItems: (model, position) => {
+            const word = model.getWordUntilPosition(position);
+            const range = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: word.startColumn,
+              endColumn: word.endColumn
+            };
+            const items = [
+              { label: 'div', kind: Kind.Snippet, insertText: '<div class="$1">\n\t$0\n</div>', insertTextRules: Rule, detail: 'Collapsible div tag', range },
+              { label: 'section', kind: Kind.Snippet, insertText: '<section class="$1">\n\t$0\n</section>', insertTextRules: Rule, detail: 'Collapsible section tag', range },
+              { label: 'button', kind: Kind.Snippet, insertText: '<button type="button" class="$1">$0</button>', insertTextRules: Rule, detail: 'Button element', range },
+              { label: 'input', kind: Kind.Snippet, insertText: '<input type="${1:text}" placeholder="$2" />', insertTextRules: Rule, detail: 'Input field', range },
+              { label: 'a', kind: Kind.Snippet, insertText: '<a href="${1:#}" target="_blank">$0</a>', insertTextRules: Rule, detail: 'Anchor link', range },
+              { label: 'ul', kind: Kind.Snippet, insertText: '<ul>\n\t<li>$0</li>\n</ul>', insertTextRules: Rule, detail: 'Collapsible unordered list', range },
+              { label: 'style', kind: Kind.Snippet, insertText: '<style>\n\t$0\n</style>', insertTextRules: Rule, detail: 'Collapsible inline CSS', range },
+              { label: 'script', kind: Kind.Snippet, insertText: '<script>\n\t$0\n</script>', insertTextRules: Rule, detail: 'Collapsible inline JS', range }
+            ];
+            return { suggestions: items };
+          }
+        });
+
+        monacoInstance.languages.registerCompletionItemProvider('css', {
+          triggerCharacters: [':', ' ', '.'],
+          provideCompletionItems: (model, position) => {
+            const word = model.getWordUntilPosition(position);
+            const range = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: word.startColumn,
+              endColumn: word.endColumn
+            };
+            return {
+              suggestions: [
+                { label: 'display: flex', kind: Kind.Property, insertText: 'display: flex;\nalign-items: center;\njustify-content: ${1:center};', insertTextRules: Rule, range },
+                { label: 'display: grid', kind: Kind.Property, insertText: 'display: grid;\ngrid-template-columns: repeat(${1:2}, minmax(0, 1fr));\ngap: ${2:1rem};', insertTextRules: Rule, range },
+                { label: 'border-radius', kind: Kind.Property, insertText: 'border-radius: ${1:0.75rem};', insertTextRules: Rule, range },
+                { label: 'background', kind: Kind.Property, insertText: 'background: ${1:#0f172a};', insertTextRules: Rule, range }
+              ]
+            };
+          }
+        });
+
+        monacoInstance.languages.registerCompletionItemProvider('javascript', {
+          triggerCharacters: ['.', ' '],
+          provideCompletionItems: (model, position) => {
+            const word = model.getWordUntilPosition(position);
+            const range = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: word.startColumn,
+              endColumn: word.endColumn
+            };
+            return {
+              suggestions: [
+                { label: 'console.log', kind: Kind.Snippet, insertText: 'console.log($0);', insertTextRules: Rule, detail: 'Log to console', range },
+                { label: 'addEventListener', kind: Kind.Snippet, insertText: "addEventListener('${1:click}', (${2:e}) => {\n\t$0\n});", insertTextRules: Rule, range },
+                { label: 'fetch', kind: Kind.Snippet, insertText: 'const res = await fetch("${1:[https://api.example.com](https://api.example.com)}");\nconst data = await res.json();', insertTextRules: Rule, range },
+                { label: 'querySelector', kind: Kind.Snippet, insertText: "document.querySelector('${1:.selector}')", insertTextRules: Rule, range }
+              ]
+            };
           }
         });
       }
@@ -1408,9 +1486,14 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
           hover: { enabled: !mobile },
           parameterHints: { enabled: !mobile },
           stickyScroll: { enabled: !mobile },
+          folding: true,
+          foldingStrategy: 'auto',
+          showFoldingControls: 'always',
+          quickSuggestions: { other: true, comments: false, strings: true },
+          suggestOnTriggerCharacters: true,
+          wordBasedSuggestions: 'matchingDocuments',
           lineNumbersMinChars: mobile ? 3 : 4,
           glyphMargin: false,
-          folding: !mobile,
           cursorBlinking: 'smooth',
           cursorWidth: mobile ? 3 : 2,
           tabSize: 2,
@@ -1431,20 +1514,11 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
           }
 
           window.MonacoEnvironment = {
-            getWorkerUrl: function (_workerId, label) {
-              let workerPath = `${MONACO_BASE}/vs/base/worker/workerMain.js`;
-              if (label === 'json') {
-                workerPath = `${MONACO_BASE}/vs/language/json/json.worker.js`;
-              } else if (label === 'css' || label === 'scss' || label === 'less') {
-                workerPath = `${MONACO_BASE}/vs/language/css/css.worker.js`;
-              } else if (label === 'html' || label === 'handlebars' || label === 'razor') {
-                workerPath = `${MONACO_BASE}/vs/language/html/html.worker.js`;
-              } else if (label === 'typescript' || label === 'javascript') {
-                workerPath = `${MONACO_BASE}/vs/language/typescript/ts.worker.js`;
-              }
+            getWorkerUrl: function () {
+              // Blob proxy: browsers block workers loaded directly from another origin.
               const workerCode = `
                 self.MonacoEnvironment = { baseUrl: '${MONACO_BASE}/' };
-                importScripts('${workerPath}');
+                importScripts('${MONACO_BASE}/vs/base/worker/workerMain.js');
               `;
               return URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
             }
@@ -1459,6 +1533,7 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
             (monacoInstance) => {
               state.monaco = monacoInstance;
               registerAppMonacoThemes(monacoInstance);
+              registerCompletionProviders(monacoInstance);
 
               const initialFile = getActiveFile();
               const initialModel = getOrCreateMonacoModel(initialFile);
@@ -1488,28 +1563,16 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
               });
 
               host.addEventListener('pointerdown', (e) => {
-                if (!state.rangeSelectArmed || !state.editor || !state.monaco) return;
+                if (!state.addCursorArmed || !state.editor || !state.monaco) return;
                 const target = state.editor.getTargetAtClientPoint(e.clientX, e.clientY);
                 if (!target || !target.position) return;
                 const pos = target.position;
-
-                if (!state.rangeSelectAnchor) {
-                  state.rangeSelectAnchor = pos;
-                  state.editor.setPosition(pos);
-                  showToast(`Start point L${pos.lineNumber}:C${pos.column} — tap end point`, 'info');
-                } else {
-                  const sel = new state.monaco.Selection(
-                    state.rangeSelectAnchor.lineNumber,
-                    state.rangeSelectAnchor.column,
-                    pos.lineNumber,
-                    pos.column
-                  );
-                  state.editor.setSelection(sel);
-                  state.rangeSelectArmed = false;
-                  state.rangeSelectAnchor = null;
-                  updateRangeSelectButton();
-                  showToast('Range selected', 'success');
-                }
+                const existing = state.editor.getSelections() || [];
+                const newSel = new state.monaco.Selection(pos.lineNumber, pos.column, pos.lineNumber, pos.column);
+                state.editor.setSelections([...existing, newSel]);
+                state.addCursorArmed = false;
+                updateAddCursorButton();
+                showToast(`Added cursor at L${pos.lineNumber}:C${pos.column}`, 'success');
               });
 
               if (window.ResizeObserver) {
@@ -1526,7 +1589,7 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
                 ro.observe(host);
               }
 
-              if (diagStatus) diagStatus.textContent = 'Ready (v0.58.0)';
+              if (diagStatus) diagStatus.textContent = 'Ready (v0.52.2)';
               resolve(true);
             },
             () => {
@@ -1538,21 +1601,40 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
         });
       }
 
-      function updateRangeSelectButton() {
-        const btn = document.getElementById('btn-touch-select-mode');
+      function updateArrowSelectButton() {
+        const btn = document.getElementById('btn-arrow-select-mode');
         if (!btn) return;
-        btn.classList.toggle('pill-active', state.rangeSelectArmed);
-        btn.classList.toggle('theme-elevated', !state.rangeSelectArmed);
+        btn.classList.toggle('pill-active', state.arrowExtendSelection);
+        btn.classList.toggle('theme-elevated', !state.arrowExtendSelection);
+      }
+
+      function updateAddCursorButton() {
+        const btn = document.getElementById('btn-add-cursor');
+        if (!btn) return;
+        btn.classList.toggle('pill-active', state.addCursorArmed);
+        btn.classList.toggle('theme-elevated', !state.addCursorArmed);
+      }
+
+      function addCursorAtCurrentPosition() {
+        if (!state.editor || !state.monaco) return;
+        const pos = state.editor.getPosition();
+        if (!pos) return;
+        const nextLine = Math.min(state.editor.getModel().getLineCount(), pos.lineNumber + 1);
+        const existing = state.editor.getSelections() || [];
+        const newSel = new state.monaco.Selection(nextLine, pos.column, nextLine, pos.column);
+        state.editor.setSelections([...existing, newSel]);
+        state.editor.focus();
+        showToast(`Added cursor at L${nextLine}:C${pos.column}`, 'success');
       }
 
       function moveMonacoCursor(direction) {
-        if (!state.editor) return;
-        const pos = state.editor.getPosition();
+        if (!state.editor || !state.monaco) return;
+        const sel = state.editor.getSelection();
         const model = state.editor.getModel();
-        if (!pos || !model) return;
+        if (!sel || !model) return;
 
-        let line = pos.lineNumber;
-        let col = pos.column;
+        let line = sel.positionLineNumber;
+        let col = sel.positionColumn;
         const maxLine = model.getLineCount();
 
         if (direction === 'left') {
@@ -1580,9 +1662,32 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
           }
         }
 
-        state.editor.setPosition({ lineNumber: line, column: col });
+        if (state.arrowExtendSelection) {
+          const nextSel = new state.monaco.Selection(
+            sel.selectionStartLineNumber,
+            sel.selectionStartColumn,
+            line,
+            col
+          );
+          state.editor.setSelection(nextSel);
+        } else {
+          state.editor.setPosition({ lineNumber: line, column: col });
+        }
+
         state.editor.revealPositionInCenterIfOutsideViewport({ lineNumber: line, column: col });
         state.editor.focus();
+      }
+
+      function toggleFoldAtCursor() {
+        if (!state.editor) return;
+        state.editor.focus();
+        state.editor.trigger('toolbar', 'editor.toggleFold', null);
+      }
+
+      function triggerSuggestions() {
+        if (!state.editor) return;
+        state.editor.focus();
+        state.editor.trigger('toolbar', 'editor.action.triggerSuggest', null);
       }
 
       function getOrCreateMonacoModel(file) {
@@ -1694,6 +1799,10 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
           const dir = `/repos/${folder.id}`;
           await pfs.mkdir('/repos').catch(() => {});
           await pfs.mkdir(dir).catch(() => {});
+          const keep = new Set(folderFiles.map((f) => f.name));
+          for (const name of await pfs.readdir(dir)) {
+            if (name !== '.git' && !keep.has(name)) await pfs.unlink(`${dir}/${name}`).catch(() => {});
+          }
           for (const f of folderFiles) {
             await pfs.writeFile(`${dir}/${f.name}`, f.content || '', 'utf8');
           }
@@ -2383,10 +2492,12 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
             modeLabel.textContent = `Live CSS Applied to ${entryHtml.name}`;
             htmlFrame.srcdoc = buildSandboxedHtmlWithConsole(entryHtml.content, folderFiles);
           } else {
-            htmlFrame.classList.add('hidden');
-            richOutput.classList.remove('hidden');
+            richOutput.classList.add('hidden');
+            richOutput.innerHTML = '';
+            htmlFrame.classList.remove('hidden');
             modeLabel.textContent = 'CSS Style Specimen Preview';
-            richOutput.innerHTML = `<style>${activeFile.content}</style><div class="card"><h1>CSS Live Specimen</h1><p>Add an <code>index.html</code> file to this project folder to preview your stylesheet on your own markup.</p><button>Sample Button</button></div>`;
+            const specimen = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${activeFile.content.replace(/<\/style/gi, '<\\/style')}</style></head><body><div class="card"><h1>CSS Live Specimen</h1><p>Add an <code>index.html</code> file to this project folder to preview your stylesheet on your own markup.</p><button>Sample Button</button></div></body></html>`;
+            htmlFrame.srcdoc = buildSandboxedHtmlWithConsole(specimen, folderFiles);
           }
         } else if (activeFile.language === 'json') {
           htmlFrame.classList.add('hidden');
@@ -3230,18 +3341,29 @@ A **mobile-friendly browser IDE** powered by **Monaco Editor** for **HTML, CSS, 
 
         document.getElementById('btn-undo').addEventListener('click', performUndo);
         document.getElementById('btn-redo').addEventListener('click', performRedo);
+        document.getElementById('btn-suggest').addEventListener('click', triggerSuggestions);
+        document.getElementById('btn-fold-toggle').addEventListener('click', toggleFoldAtCursor);
 
-        document.getElementById('btn-touch-select-mode').addEventListener('click', () => {
-          state.rangeSelectArmed = !state.rangeSelectArmed;
-          state.rangeSelectAnchor = null;
-          updateRangeSelectButton();
-          if (state.rangeSelectArmed) {
-            showToast('Tap start point, then tap end point in code', 'info');
-          }
+        document.getElementById('btn-arrow-select-mode').addEventListener('click', () => {
+          state.arrowExtendSelection = !state.arrowExtendSelection;
+          updateArrowSelectButton();
+          showToast(
+            state.arrowExtendSelection
+              ? 'Select ON: arrow keys extend selection'
+              : 'Select OFF: arrow keys move cursor',
+            'info'
+          );
         });
 
-        document.getElementById('btn-touch-focus-kbd').addEventListener('click', () => {
-          if (state.editor) state.editor.focus();
+        document.getElementById('btn-add-cursor').addEventListener('click', () => {
+          if (!state.addCursorArmed) {
+            state.addCursorArmed = true;
+            updateAddCursorButton();
+            addCursorAtCurrentPosition();
+          } else {
+            state.addCursorArmed = false;
+            updateAddCursorButton();
+          }
         });
 
         document.querySelectorAll('.touch-move-btn').forEach((btn) => {
